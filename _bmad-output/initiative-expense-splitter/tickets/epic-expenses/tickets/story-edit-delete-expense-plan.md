@@ -3,7 +3,7 @@ title: "Members edit or delete an expense without losing history"
 type: feature
 ticket: 3
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '490c1d7'
 route: full
 route_source: pinned
