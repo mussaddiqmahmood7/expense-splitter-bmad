@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Splitter PRD</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#14181f;--mute:#4b5565;--line:#d5dae3;--accent:#1d4ed8;--accent-soft:#e3ebff;
+--pass:#0f7a3d;--pass-bg:#e1f5e8;--fail:#b3261e;--fail-bg:#fde8e6;--warn:#8a5a00;--warn-bg:#fff2d6;
+--b1:#e8edf5;--b2:#bcd3f7;--b3:#7fb0ef;--b3ink:#06244d;--svgfill:#eef2f9;--svgline:#44506a;--core:#d9f0e2;--core-line:#0f7a3d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--surface:#181e28;--ink:#eef1f6;--mute:#a9b3c4;--line:#324055;--accent:#8fb2ff;--accent-soft:#1f2c4a;
+--pass:#6fdc9a;--pass-bg:#12301f;--fail:#ff9d94;--fail-bg:#3a1a18;--warn:#f1c566;--warn-bg:#35290d;
+--b1:#232c3b;--b2:#2d4a7a;--b3:#4f86d9;--b3ink:#fff;--svgfill:#202a3a;--svgline:#9fb0cc;--core:#143523;--core-line:#6fdc9a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 4rem}
+a{color:var(--accent)}
+a.ref{font-weight:600;text-decoration:none;border-bottom:2px solid var(--accent-soft);white-space:nowrap}
+a.ref:hover{border-bottom-color:var(--accent)}
+:target{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
+header.top{padding:3rem 0 1.5rem}
+.eyebrow{color:var(--mute);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font-size:2.4rem;line-height:1.15;margin:.3rem 0 .8rem}
+h2{font-size:1.8rem;margin:3.2rem 0 1rem;padding-top:1rem;border-top:3px solid var(--line)}
+h3{font-size:1.3rem;margin:2rem 0 .6rem}
+h4{margin:0;font-size:1.15rem}
+.chips-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.pill{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:.15rem .8rem;font-size:.8rem;font-weight:600}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 0;margin:0 -16px;padding-left:16px;padding-right:16px}
+nav.toc ul{list-style:none;margin:0;padding:0;display:flex;gap:.4rem 1rem;flex-wrap:wrap;font-size:.8rem}
+nav.toc a{text-decoration:none;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
+.card header{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.4rem}
+.card p{margin:.4rem 0}
+.id{font-weight:800;background:var(--accent-soft);color:var(--accent);padding:.1rem .6rem;border-radius:8px;font-size:.85rem;letter-spacing:.02em}
+.k{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:700;margin-right:.5rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.callout{border-left:6px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:.9rem 1.2rem;margin:1.2rem 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.callout.go{border-color:var(--core-line);background:var(--core)}
+.callout b.t{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem}
+.callout p{margin:.3rem 0}
+.three-col{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.col h4{margin-bottom:.4rem}
+.col.now{border-top:6px solid var(--pass)}.col.later{border-top:6px solid var(--warn)}.col.never{border-top:6px solid var(--fail)}
+.col ul{padding-left:1.2rem;margin:.3rem 0}.col li{margin:.4rem 0}
+/* OKR */
+.measure{font-size:1rem}.today{font-size:.9rem;color:var(--mute)}
+.scale{display:grid;grid-template-columns:repeat(3,1fr);margin:.8rem 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.band{padding:.6rem .7rem;display:flex;flex-direction:column;gap:.15rem;font-size:.9rem;line-height:1.3}
+.band .bl{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.band .bv{font-weight:700;font-size:1rem}
+.b1{background:var(--b1);border-top:6px solid #8d99ae}.b2{background:var(--b2);border-top:6px solid #3b7ddd}.b3{background:var(--b3);color:var(--b3ink);border-top:6px solid #0b4aa8}
+.meta{font-size:.9rem}
+@media(max-width:600px){.scale{grid-template-columns:1fr}.band{flex-direction:row;gap:.8rem;align-items:baseline}.band .bl{min-width:5.5rem}}
+.counter{margin-top:1rem}.counter ul{margin:.3rem 0;padding-left:1.2rem}
+/* INV */
+.rule{font-size:1rem}
+.pf{display:grid;gap:.5rem;margin-top:.6rem}
+.pf p{margin:0;padding:.45rem .7rem;border-radius:8px;font-size:.9rem;line-height:1.35}
+.pass{background:var(--pass-bg);color:var(--pass)}.fail{background:var(--fail-bg);color:var(--fail)}
+.tag{display:inline-block;font-weight:800;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;margin-right:.6rem}
+.pass .tag::before{content:"\2713  "}.fail .tag::before{content:"\2717  "}
+.inv{border-top:6px solid var(--pass)}
+/* table */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:.9rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--accent-soft);color:var(--accent);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:700px){table,tbody,tr,td,th{display:block}thead{display:none}tr{border-bottom:3px solid var(--line);padding:.4rem 0}td,th{border:0;padding:.25rem .8rem}td::before,th[scope]::before{content:attr(data-l) ": ";font-size:.7rem;text-transform:uppercase;color:var(--mute);font-weight:700;letter-spacing:.05em}}
+/* diagrams */
+figure{margin:1.2rem 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.8rem}
+figcaption{font-size:.9rem;color:var(--mute);margin-top:.4rem}
+figure svg{width:100%;height:auto;display:block}
+figure .sc{overflow-x:auto}
+.node{fill:var(--svgfill);stroke:var(--svgline);stroke-width:2}
+.node.core{fill:var(--core);stroke:var(--core-line);stroke-width:3}
+.node.bad{fill:var(--fail-bg);stroke:var(--fail)}
+.node.ok{fill:var(--pass-bg);stroke:var(--pass)}
+.tx{fill:var(--ink);font:600 15px system-ui,sans-serif}
+.tx2{fill:var(--mute);font:13px system-ui,sans-serif}
+.ln{stroke:var(--svgline);stroke-width:2;fill:none}
+.ar{fill:var(--svgline)}
+.dot{fill:var(--svgline)}
+/* epics */
+.order{display:flex;flex-wrap:wrap;align-items:stretch;gap:.4rem;margin:1rem 0}
+.ostep{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:5.2rem;padding:.5rem .6rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink);text-align:center}
+.ostep b{font-size:1.2rem}.ostep span{font-size:.7rem;color:var(--mute)}
+.ostep.core{border-color:var(--core-line);background:var(--core)}
+.arrow{align-self:center;font-size:1.4rem;color:var(--mute)}
+.groups{display:grid;gap:.6rem;margin:1rem 0}
+.gl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.gl .bar{height:12px;border-radius:6px;flex:0 0 auto}
+.legend{display:grid;gap:.5rem;margin:1rem 0}
+.legend div{padding:.5rem .9rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.95rem}
+.legend .l1{border-left:8px solid #3b7ddd}.legend .l2{border-left:8px solid #8a4fd8}.legend .l3{border-left:8px solid var(--core-line)}.legend .l4{border-left:8px solid var(--mute)}
+.epic{position:relative}
+.epic.iscore{border:2px solid var(--core-line)}
+.step{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:.95rem}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem}
+.badge{font-size:.72rem;font-weight:700;border-radius:99px;padding:.1rem .7rem;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.badge.core{background:var(--core);color:var(--pass);border-color:var(--core-line)}
+.badge.f1{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.badge.f2{background:#efe3fb;color:#5b2a99;border-color:#8a4fd8}
+@media(prefers-color-scheme:dark){.badge.f2{background:#2e1f47;color:#d5b8ff}}
+.badge.first{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.done{border-left:4px solid var(--pass);padding-left:.7rem}
+.saved{background:var(--bg);border-radius:10px;padding:.5rem .9rem;margin-top:.6rem;font-size:.95rem}
+.saved ul{margin:.2rem 0;padding-left:1.1rem}
+.chip{display:inline-block;margin-right:.4rem;padding:.05rem .6rem;border-radius:99px;background:var(--accent-soft);font-weight:700;font-size:.8rem;text-decoration:none}
+.chips{margin-top:.6rem}
+.oq .needed{margin-left:auto;font-weight:700;font-size:.8rem;color:var(--warn);background:var(--warn-bg);padding:.1rem .7rem;border-radius:99px}
+.oq .q{font-size:1.05rem}
+.oq{border-top:6px solid var(--warn)}
+.risk{border-left:6px solid var(--fail)}
+.risk h4{margin-bottom:.3rem}
+@media (max-width:600px){body{font-size:18px}h1{font-size:1.9rem}h2{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<p class="eyebrow">Initiative PRD</p>
+<h1>Expense Splitter</h1>
+<div class="chips-row"><span class="pill">Status: final</span><span class="pill">Version 1.4.0</span><span class="pill">Created 2026-12-01</span><span class="pill">Updated 2026-12-01</span></div>
+</header>
+<nav class="toc" aria-label="Contents"><ul>
+<li><a href="#problem-and-users">Problem and users</a></li><li><a href="#okrs">OKRs</a></li><li><a href="#scope-and-non-goals">Scope and non-goals</a></li><li><a href="#invariants">Invariants</a></li><li><a href="#shared-nouns-and-seams">Shared nouns and seams</a></li><li><a href="#journeys">Journeys</a></li><li><a href="#epic-map">Epic map</a></li><li><a href="#deferred-decisions-and-risks">Deferred decisions and risks</a></li>
+</ul></nav>
+
+<section id="problem-and-users">
+<h2>Problem and users</h2>
+<p>Written for the product owner, the architect and the coding agents who build the epics. It builds on the product brief and the brainstorm intent.</p>
+<div class="callout"><b class="t">The problem</b>
+<p>In groups that share costs, one person becomes the <strong>group accountant</strong>: they pay first, rebuild who owes what from chat and memory, and chase people for small amounts. Groups fall back to chat, spreadsheets or "call it even" because they don't trust the numbers they see.</p></div>
+<div class="callout go"><b class="t">The product</b>
+<p>Expense Splitter is a new, mobile-first web app where every balance explains itself and always adds up to the cent.</p></div>
+<div class="grid three">
+<article class="card"><span class="k">Primary users</span><p>Group accountants (trip bookers, team-lunch organisers, flatmates who pay the rent).</p><p><span class="k">Job</span>Keep a record everyone trusts without being the one who maintains it.</p></article>
+<article class="card"><span class="k">Secondary users</span><p>The other group members.</p><p><span class="k">Job</span>Know what they owe and settle it without awkwardness.</p></article>
+<article class="card" style="border-top:6px solid var(--fail)"><span class="k">Non-users</span><p>Businesses that need approvals, invoicing or accounting exports, and anyone looking to move money.</p><p>The app records payments; it never makes them.</p></article>
+</div>
+</section>
+
+<section id="okrs">
+<h2>OKRs</h2>
+<p class="meta">Each result has three bands, read as a scale from Passable to Good to Excellent.</p>
+<h3>Objective 1: people trust the numbers</h3>
+<div class="grid"><article class="card okr" id="okr-1">
+<header><span class="id">OKR-1</span><h4>Exact balances</h4></header>
+<p class="measure">Confirmed "totals don't add up" defects</p>
+<p class="today"><span class="k">Today</span> n/a (new)</p>
+<div class="scale" role="list">
+<div class="band b1" role="listitem"><span class="bl">Passable</span><span class="bv">0 in release</span></div>
+<div class="band b2" role="listitem"><span class="bl">Good</span><span class="bv">0, plus an automated zero-sum check on every write</span></div>
+<div class="band b3" role="listitem"><span class="bl">Excellent</span><span class="bv">0, plus a property-test suite over generated groups in CI</span></div>
+</div>
+<p class="meta"><span class="k">How measured / when read</span> Defect tracker + CI; every release</p>
+<p class="meta"><span class="k">Epics</span> <a class="ref" href="#e03">E03</a>, <a class="ref" href="#e04">E04</a>, <a class="ref" href="#e05">E05</a></p>
+</article><article class="card okr" id="okr-2">
+<header><span class="id">OKR-2</span><h4>Explained balances</h4></header>
+<p class="measure">Share of balance views where "why is my balance this?" resolves to its source expenses and payments</p>
+<p class="today"><span class="k">Today</span> n/a</p>
+<div class="scale" role="list">
+<div class="band b1" role="listitem"><span class="bl">Passable</span><span class="bv">100% of balances traceable</span></div>
+<div class="band b2" role="listitem"><span class="bl">Good</span><span class="bv">100%, with each line linking to its expense</span></div>
+<div class="band b3" role="listitem"><span class="bl">Excellent</span><span class="bv">100%, plus a one-sentence plain-language explanation</span></div>
+</div>
+<p class="meta"><span class="k">How measured / when read</span> Automated test over seeded groups; every release</p>
+<p class="meta"><span class="k">Epics</span> <a class="ref" href="#e04">E04</a></p>
+</article></div>
+<h3>Objective 2: logging and settling is effortless</h3>
+<div class="grid"><article class="card okr" id="okr-3">
+<header><span class="id">OKR-3</span><h4>Fast logging</h4></header>
+<p class="measure">Median time from opening the add form to saved expense</p>
+<p class="today"><span class="k">Today</span> n/a</p>
+<div class="scale" role="list">
+<div class="band b1" role="listitem"><span class="bl">Passable</span><span class="bv">&lt; 20 s</span></div>
+<div class="band b2" role="listitem"><span class="bl">Good</span><span class="bv">&lt; 10 s</span></div>
+<div class="band b3" role="listitem"><span class="bl">Excellent</span><span class="bv">&lt; 5 s</span></div>
+</div>
+<p class="meta"><span class="k">How measured / when read</span> Client timing event; weekly</p>
+<p class="meta"><span class="k">Epics</span> <a class="ref" href="#e03">E03</a></p>
+</article><article class="card okr" id="okr-4">
+<header><span class="id">OKR-4</span><h4>Closure</h4></header>
+<p class="measure">Groups with expenses that reach "all settled" within 30 days</p>
+<p class="today"><span class="k">Today</span> n/a</p>
+<div class="scale" role="list">
+<div class="band b1" role="listitem"><span class="bl">Passable</span><span class="bv">30%</span></div>
+<div class="band b2" role="listitem"><span class="bl">Good</span><span class="bv">50%</span></div>
+<div class="band b3" role="listitem"><span class="bl">Excellent</span><span class="bv">70%</span></div>
+</div>
+<p class="meta"><span class="k">How measured / when read</span> Product analytics; monthly</p>
+<p class="meta"><span class="k">Epics</span> <a class="ref" href="#e05">E05</a>, <a class="ref" href="#e06">E06</a>, <a class="ref" href="#e08">E08</a></p>
+</article><article class="card okr" id="okr-5">
+<header><span class="id">OKR-5</span><h4>Return use</h4></header>
+<p class="measure">New groups logging a 2nd expense within 7 days</p>
+<p class="today"><span class="k">Today</span> n/a</p>
+<div class="scale" role="list">
+<div class="band b1" role="listitem"><span class="bl">Passable</span><span class="bv">20%</span></div>
+<div class="band b2" role="listitem"><span class="bl">Good</span><span class="bv">40%</span></div>
+<div class="band b3" role="listitem"><span class="bl">Excellent</span><span class="bv">60%</span></div>
+</div>
+<p class="meta"><span class="k">How measured / when read</span> Product analytics; weekly</p>
+<p class="meta"><span class="k">Epics</span> <a class="ref" href="#e01">E01</a>, <a class="ref" href="#e02">E02</a>, <a class="ref" href="#e03">E03</a>, <a class="ref" href="#e06">E06</a></p>
+</article></div>
+<div class="callout warn"><b class="t">Bands are proposals</b><p>Bands for <a class="ref" href="#okr-3">OKR-3</a> to <a class="ref" href="#okr-5">OKR-5</a> are the PM's proposals, built from the success criteria in the approved brief; they get re-set after the first month of real use.</p></div>
+<div class="card counter"><h4>Counter-metrics</h4><ul>
+<li>Expense edit/delete rate within 1 hour of creation keeps <strong><a class="ref" href="#okr-3">OKR-3</a></strong> honest: fast but wrong logging is not a win.</li>
+<li>Settlements left unconfirmed for over 7 days keeps <strong><a class="ref" href="#okr-4">OKR-4</a></strong> honest: confirmation friction must not hide behind "settled".</li></ul></div>
+</section>
+
+<section id="scope-and-non-goals">
+<h2>Scope and non-goals</h2>
+<div class="three-col">
+<div class="card col now"><h4>In now (first release)</h4><ul>
+<li>Groups with members, equal-split expenses (leaving people out of one expense allowed), explained balances. This is the core loop, built first.</li>
+<li>Then accounts with invite links, settle up, the activity feed and the personal dashboard.</li>
+<li>Should-haves: edit history, categories and filters, search, CSV export, reminder digest.</li></ul></div>
+<div class="card col later"><h4>Later, and what would bring it in</h4><ul>
+<li><strong>Unequal splits</strong> (percentages, exact amounts, shares): the first change after the core loop ships, through a PRD update and re-sliced stories.</li>
+<li>Receipts, recurring expenses, multiple currencies, group stats: once <a class="ref" href="#okr-5">OKR-5</a> reaches Good.</li></ul></div>
+<div class="card col never"><h4>Never</h4><ul>
+<li>Moving money, or storing card or bank details.</li>
+<li>Business accounting: approvals, invoices, tax.</li>
+<li>Public ranking or shaming of members who owe.</li></ul></div>
+</div>
+<div class="callout go"><b class="t">Scope call (PM proposal, agreed by the product owner)</b>
+<p>Eight epics is ambitious for one release. The first slice is the <strong>core loop</strong>: groups and members (core), then expenses, then balances. It proves <a class="ref" href="#okr-1">OKR-1</a> and <a class="ref" href="#okr-2">OKR-2</a> before anything else. Until accounts land, a seeded development user stands in for sign-in.</p></div>
+</section>
+
+<section id="invariants">
+<h2>Invariants</h2>
+<p class="meta">Nine rules that must always hold. Each card shows what passing and failing look like.</p>
+<div class="grid"><article class="card inv" id="inv-1">
+<header><span class="id">INV-1</span><h4>Money is exact</h4></header>
+<p class="rule">Amounts are stored as integer minor units (cents) and never as floats; each group's balances sum to exactly zero after every write. Remainder cents from an equal split are assigned deterministically.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Amounts stored as integer cents; the group sums to exactly zero after every write.</p><p class="fail"><span class="tag">Fail</span>An amount stored as a float, or a group that does not sum to zero after a write.</p></div>
+</article><article class="card inv" id="inv-2">
+<header><span class="id">INV-2</span><h4>Group isolation</h4></header>
+<p class="rule">Only members of a group can read or change that group's data.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Only members read or change the group's data.</p><p class="fail"><span class="tag">Fail</span>Anyone who is not a member reads or changes it.</p></div>
+</article><article class="card inv" id="inv-3">
+<header><span class="id">INV-3</span><h4>Nothing changes silently</h4></header>
+<p class="rule">Every create, edit, delete and settlement writes an activity entry in the same transaction as the change.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>The activity entry is written in the same transaction as the change.</p><p class="fail"><span class="tag">Fail</span>A create, edit, delete or settlement with no activity entry in the same transaction.</p></div>
+</article><article class="card inv" id="inv-4">
+<header><span class="id">INV-4</span><h4>Soft delete</h4></header>
+<p class="rule">Expenses and settlements are never hard-deleted; a deleted one stays visible in history and drops out of balances.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>A deleted one stays visible in history and drops out of balances.</p><p class="fail"><span class="tag">Fail</span>An expense or settlement is hard-deleted.</p></div>
+</article><article class="card inv" id="inv-5">
+<header><span class="id">INV-5</span><h4>Settle before leaving</h4></header>
+<p class="rule">A member with a non-zero balance cannot be removed and cannot leave the group.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Removal and leaving are refused while the balance is non-zero.</p><p class="fail"><span class="tag">Fail</span>A member with a non-zero balance is removed or leaves.</p></div>
+</article><article class="card inv" id="inv-6">
+<header><span class="id">INV-6</span><h4>Receiver confirms</h4></header>
+<p class="rule">A settlement affects balances only after its receiver confirms it.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Balances change only once the receiver has confirmed.</p><p class="fail"><span class="tag">Fail</span>A settlement moves balances before its receiver confirms.</p></div>
+</article><article class="card inv" id="inv-7">
+<header><span class="id">INV-7</span><h4>Fixed currency</h4></header>
+<p class="rule">A group has one currency, and it cannot change after the group's first expense.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>One currency per group, locked after the first expense.</p><p class="fail"><span class="tag">Fail</span>The currency changes after the group's first expense.</p></div>
+</article><article class="card inv" id="inv-8">
+<header><span class="id">INV-8</span><h4>Validated edge</h4></header>
+<p class="rule">Every API input is validated at the edge; invalid or negative amounts are rejected before they reach storage.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Invalid or negative amounts are rejected before storage.</p><p class="fail"><span class="tag">Fail</span>An invalid or negative amount reaches storage.</p></div>
+</article><article class="card inv" id="inv-9">
+<header><span class="id">INV-9</span><h4>Time in UTC</h4></header>
+<p class="rule">Timestamps are stored in UTC and shown in the viewer's local time.</p>
+<div class="pf"><p class="pass"><span class="tag">Pass</span>Stored in UTC, shown in the viewer's local time.</p><p class="fail"><span class="tag">Fail</span>A timestamp is stored in anything other than UTC.</p></div>
+</article></div>
+</section>
+
+<section id="shared-nouns-and-seams">
+<h2>Shared nouns and seams</h2>
+<div class="tw"><table><thead><tr><th>Noun</th><th>What it is</th><th>Major states</th><th>Record held by</th></tr></thead><tbody><tr><th scope="row" data-l="Noun">User</th><td data-l="What it is">A person with an account (a seeded dev user until <a class="ref" href="#e01">E01</a>)</td><td data-l="Major states">active</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Group</th><td data-l="What it is">A set of members sharing costs, with name, emoji and currency</td><td data-l="Major states">active → archived</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Membership</th><td data-l="What it is">A user's place in a group, with role owner or member</td><td data-l="Major states">invited → active → left</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Expense</th><td data-l="What it is">A cost one member paid for some participants</td><td data-l="Major states">active → deleted (soft)</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Participant share</th><td data-l="What it is">One participant's portion of an expense, in cents</td><td data-l="Major states">(follows its expense)</td><td data-l="Record held by">App database (shape decided in <a class="ref" href="#oq-2">OQ-2</a>)</td></tr><tr><th scope="row" data-l="Noun">Settlement</th><td data-l="What it is">A recorded payment from one member to another</td><td data-l="Major states">pending → confirmed / rejected; deleted (soft)</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Balance</th><td data-l="What it is">A member's net position in a group, derived from expenses and confirmed settlements</td><td data-l="Major states">(derived, never stored as truth)</td><td data-l="Record held by">Computed</td></tr><tr><th scope="row" data-l="Noun">Activity entry</th><td data-l="What it is">An immutable record of a change to group data</td><td data-l="Major states">(append-only)</td><td data-l="Record held by">App database</td></tr><tr><th scope="row" data-l="Noun">Invite</th><td data-l="What it is">A link that lets someone join a group</td><td data-l="Major states">open → used / revoked</td><td data-l="Record held by">App database</td></tr></tbody></table></div>
+
+<figure><div class="sc"><svg viewBox="0 0 900 400" role="img" aria-labelledby="er-t" style="min-width:640px">
+<title id="er-t">Entity relationships: user, membership, group, expense, participant share, settlement, activity entry, invite</title>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+<!-- edges -->
+<path class="ln" d="M110 74V150"/><text class="tx2" x="118" y="108">has</text><text class="tx2" x="84" y="92">1</text><text class="tx2" x="84" y="144">0..*</text>
+<path class="ln" d="M190 172H340"/><text class="tx2" x="250" y="162">has</text><text class="tx2" x="196" y="164">0..*</text><text class="tx2" x="312" y="164">1</text>
+<path class="ln" d="M420 194V300"/><text class="tx2" x="430" y="250">contains</text><text class="tx2" x="404" y="214">1</text><text class="tx2" x="396" y="294">0..*</text>
+<path class="ln" d="M340 322H230"/><text class="tx2" x="252" y="312">splits into</text><text class="tx2" x="320" y="316">1</text><text class="tx2" x="234" y="316">1..*</text>
+<path class="ln" d="M110 194V300"/><text class="tx2" x="118" y="250">owes</text><text class="tx2" x="84" y="214">1</text><text class="tx2" x="84" y="294">0..*</text>
+<path class="ln" d="M500 172C560 172 570 82 650 82"/><text class="tx2" x="556" y="100">contains</text>
+<path class="ln" d="M500 172H650"/><text class="tx2" x="560" y="164">logs</text>
+<path class="ln" d="M500 172C560 172 570 262 650 262"/><text class="tx2" x="556" y="248">issues</text>
+<!-- nodes -->
+<rect class="node" x="30" y="30" width="160" height="44" rx="8"/><text class="tx" x="110" y="58" text-anchor="middle">USER</text>
+<rect class="node" x="30" y="150" width="160" height="44" rx="8"/><text class="tx" x="110" y="178" text-anchor="middle">MEMBERSHIP</text>
+<rect class="node" x="340" y="150" width="160" height="44" rx="8"/><text class="tx" x="420" y="178" text-anchor="middle">GROUP</text>
+<rect class="node" x="340" y="300" width="160" height="44" rx="8"/><text class="tx" x="420" y="328" text-anchor="middle">EXPENSE</text>
+<rect class="node" x="30" y="300" width="200" height="44" rx="8"/><text class="tx" x="130" y="328" text-anchor="middle">PARTICIPANT_SHARE</text>
+<rect class="node" x="650" y="60" width="200" height="44" rx="8"/><text class="tx" x="750" y="88" text-anchor="middle">SETTLEMENT</text>
+<rect class="node" x="650" y="150" width="200" height="44" rx="8"/><text class="tx" x="750" y="178" text-anchor="middle">ACTIVITY_ENTRY</text>
+<rect class="node" x="650" y="240" width="200" height="44" rx="8"/><text class="tx" x="750" y="268" text-anchor="middle">INVITE</text>
+</svg></div><figcaption>Entity relationships. Read each line as "has", "contains", "splits into", "owes", "logs", "issues". A group has many memberships, expenses, settlements, activity entries and invites; an expense splits into one or more participant shares.</figcaption></figure>
+
+<figure><div class="sc"><svg viewBox="0 0 840 340" role="img" aria-labelledby="st-t" style="min-width:640px">
+<title id="st-t">Settlement states: pending, confirmed, rejected, deleted</title>
+<defs><marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+<circle class="dot" cx="30" cy="125" r="9"/>
+<path class="ln" d="M40 125H120" marker-end="url(#b)"/><text class="tx2" x="30" y="86">payer records</text><text class="tx2" x="30" y="102">payment</text>
+<path class="ln" d="M250 110L400 62" marker-end="url(#b)"/><text class="tx2" x="258" y="64">receiver confirms (E05)</text>
+<path class="ln" d="M250 142L400 210" marker-end="url(#b)"/><text class="tx2" x="262" y="196">receiver rejects (E05)</text>
+<path class="ln" d="M520 55L650 105" marker-end="url(#b)"/><text class="tx2" x="560" y="68">soft delete (E05)</text>
+<path class="ln" d="M190 152C190 330 710 330 710 152" marker-end="url(#b)"/><text class="tx2" x="360" y="316">payer withdraws (E05)</text>
+<rect class="node" x="120" y="98" width="130" height="54" rx="27"/><text class="tx" x="185" y="130" text-anchor="middle">pending</text>
+<rect class="node ok" x="400" y="30" width="120" height="54" rx="27"/><text class="tx" x="460" y="62" text-anchor="middle">confirmed</text>
+<rect class="node bad" x="400" y="190" width="120" height="54" rx="27"/><text class="tx" x="460" y="222" text-anchor="middle">rejected</text>
+<rect class="node" x="650" y="98" width="130" height="54" rx="27"/><text class="tx" x="715" y="130" text-anchor="middle">deleted</text>
+</svg></div><figcaption>Settlement states. A settlement starts pending; the receiver confirms or rejects it. Per <a class="ref" href="#inv-6">INV-6</a> it affects balances only after the receiver confirms it, and deletion is soft (<a class="ref" href="#inv-4">INV-4</a>).</figcaption></figure>
+
+<div class="callout"><b class="t">Seams</b><p>None in the first release. The app is one Next.js web app with its own PostgreSQL database. An email provider for invites and reminders comes with <a class="ref" href="#e01">E01</a> and <a class="ref" href="#e08">E08</a> (provider choice is decided in <a class="ref" href="#oq-1">OQ-1</a> and <a class="ref" href="#oq-4">OQ-4</a>).</p></div>
+</section>
+
+<section id="journeys">
+<h2>Journeys</h2>
+<div class="grid"><article class="card uj" id="uj-1"><header><span class="id">UJ-1</span><h4>Log a shared cost</h4></header><p>Sam organises the team lunch. Sam creates a "Team lunch" group (<a class="ref" href="#e02">E02</a>), adds the team (<a class="ref" href="#e02">E02</a>), and logs today's lunch, paid by Sam and split equally, leaving out one colleague who was away (<a class="ref" href="#e03">E03</a>). Everyone's balance updates at once (<a class="ref" href="#e04">E04</a>).</p><p class="chips"><span class="k">Epics touched</span><a class="chip" href="#e02">E02</a><a class="chip" href="#e03">E03</a><a class="chip" href="#e04">E04</a></p></article><article class="card uj" id="uj-2"><header><span class="id">UJ-2</span><h4>Understand a balance</h4></header><p>Priya sees she owes 23.40. She opens "why is my balance this?" and sees the three lunches and one payment behind the number, each adding up to the cent (<a class="ref" href="#e04">E04</a>).</p><p class="chips"><span class="k">Epics touched</span><a class="chip" href="#e04">E04</a></p></article><article class="card uj" id="uj-3"><header><span class="id">UJ-3</span><h4>Settle up</h4></header><p>At month end Sam opens settle up and sees the fewest payments that clear the group (<a class="ref" href="#e05">E05</a>). Priya records her payment to Sam; Sam confirms it (<a class="ref" href="#e05">E05</a>). The group shows "all settled", and the activity feed shows each step (<a class="ref" href="#e06">E06</a>).</p><p class="chips"><span class="k">Epics touched</span><a class="chip" href="#e05">E05</a><a class="chip" href="#e06">E06</a></p></article><article class="card uj" id="uj-4"><header><span class="id">UJ-4</span><h4>Join a group</h4></header><p>A new teammate opens Sam's invite link, sees the group, signs up and joins (<a class="ref" href="#e01">E01</a>, <a class="ref" href="#e02">E02</a>). Their dashboard shows them owing nothing yet (<a class="ref" href="#e06">E06</a>).</p><p class="chips"><span class="k">Epics touched</span><a class="chip" href="#e01">E01</a><a class="chip" href="#e02">E02</a><a class="chip" href="#e06">E06</a></p></article></div>
+<figure><div class="sc"><svg viewBox="0 0 1040 360" role="img" aria-labelledby="fl-t" style="min-width:760px">
+<title id="fl-t">Journey flow from creating a group to all settled</title>
+<defs><marker id="c" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+<path class="ln" d="M190 68H215" marker-end="url(#c)"/>
+<path class="ln" d="M395 68H420" marker-end="url(#c)"/>
+<path class="ln" d="M600 68H625" marker-end="url(#c)"/>
+<path class="ln" d="M805 68H830" marker-end="url(#c)"/>
+<path class="ln" d="M715 96V170" marker-end="url(#c)"/>
+<path class="ln" d="M625 198H600" marker-end="url(#c)"/>
+<path class="ln" d="M420 198H370" marker-end="url(#c)"/>
+<path class="ln" d="M180 198H152" marker-end="url(#c)"/>
+<text class="tx2" x="158" y="186" text-anchor="middle">yes</text>
+<path class="ln" d="M275 244V300H715V226" marker-end="url(#c)"/><text class="tx2" x="480" y="292">no: back to the settle-up plan</text>
+<g><rect class="node core" x="10" y="40" width="180" height="56" rx="10"/><text class="tx" x="100" y="64" text-anchor="middle">Create group</text><text class="tx2" x="100" y="84" text-anchor="middle">E02</text></g>
+<g><rect class="node core" x="215" y="40" width="180" height="56" rx="10"/><text class="tx" x="305" y="64" text-anchor="middle">Add members</text><text class="tx2" x="305" y="84" text-anchor="middle">E02</text></g>
+<g><rect class="node core" x="420" y="40" width="180" height="56" rx="10"/><text class="tx" x="510" y="64" text-anchor="middle">Log expense</text><text class="tx2" x="510" y="84" text-anchor="middle">E03</text></g>
+<g><rect class="node core" x="625" y="40" width="180" height="56" rx="10"/><text class="tx" x="715" y="64" text-anchor="middle">Balances update</text><text class="tx2" x="715" y="84" text-anchor="middle">E04</text></g>
+<g><rect class="node core" x="830" y="40" width="200" height="56" rx="10"/><text class="tx" x="930" y="64" text-anchor="middle">Why is my balance this?</text><text class="tx2" x="930" y="84" text-anchor="middle">E04</text></g>
+<g><rect class="node" x="625" y="170" width="180" height="56" rx="10"/><text class="tx" x="715" y="194" text-anchor="middle">Settle-up plan</text><text class="tx2" x="715" y="214" text-anchor="middle">E05</text></g>
+<g><rect class="node" x="420" y="170" width="180" height="56" rx="10"/><text class="tx" x="510" y="194" text-anchor="middle">Record payment</text><text class="tx2" x="510" y="214" text-anchor="middle">E05</text></g>
+<path class="node" d="M275 170L370 198L275 226L180 198Z"/><text class="tx" x="275" y="196" text-anchor="middle">Receiver</text><text class="tx" x="275" y="214" text-anchor="middle">confirms?</text>
+<g><rect class="node ok" x="10" y="170" width="142" height="56" rx="10"/><text class="tx" x="81" y="194" text-anchor="middle">All settled</text><text class="tx2" x="81" y="214" text-anchor="middle">E06</text></g>
+</svg></div><figcaption>Journey flow. The green boxes are the core loop (E02, E03, E04); if the receiver does not confirm, the flow goes back to the settle-up plan.</figcaption></figure>
+</section>
+
+<section id="epic-map">
+<h2>Epic map</h2>
+<div class="callout go"><b class="t">Build order</b>
+<p><strong><a class="ref" href="#e02">E02</a> core → <a class="ref" href="#e03">E03</a> → <a class="ref" href="#e04">E04</a></strong> (the core loop), then <strong><a class="ref" href="#e01">E01</a> → <a class="ref" href="#e05">E05</a> → <a class="ref" href="#e06">E06</a> → <a class="ref" href="#e07">E07</a> → <a class="ref" href="#e08">E08</a></strong>. The first epic to take up is <strong><a class="ref" href="#e02">E02</a> Groups &amp; members (core)</strong>, because every other epic stores its records inside a group.</p>
+<p>Delivery milestones: <strong>Feature 1</strong> = the <a class="ref" href="#e02">E02</a> core stories + <a class="ref" href="#e03">E03</a>; <strong>Feature 2</strong> = <a class="ref" href="#e04">E04</a>. Work stops after each feature for review.</p></div>
+<div class="order" aria-label="Build order">
+<a class="ostep core" href="#e02"><b>E02</b><span>1 · core</span></a><span class="arrow">→</span>
+<a class="ostep core" href="#e03"><b>E03</b><span>2 · core</span></a><span class="arrow">→</span>
+<a class="ostep core" href="#e04"><b>E04</b><span>3 · core</span></a><span class="arrow">⇒</span>
+<a class="ostep" href="#e01"><b>E01</b><span>4</span></a><span class="arrow">→</span>
+<a class="ostep" href="#e05"><b>E05</b><span>5</span></a><span class="arrow">→</span>
+<a class="ostep" href="#e06"><b>E06</b><span>6</span></a><span class="arrow">→</span>
+<a class="ostep" href="#e07"><b>E07</b><span>7</span></a><span class="arrow">→</span>
+<a class="ostep" href="#e08"><b>E08</b><span>8</span></a>
+</div>
+<div class="legend">
+<div class="l3"><b>Core loop:</b> E02 → E03 → E04, built first.</div>
+<div class="l1"><b>Feature 1:</b> the E02 core stories + E03. Review before going on.</div>
+<div class="l2"><b>Feature 2:</b> E04. Review before going on.</div>
+<div class="l4"><b>Then:</b> E01 → E05 → E06 → E07 → E08. E07 and E08 are the first to move to a later release if time runs short.</div>
+</div>
+<div class="grid"><article class="card epic" id="e01">
+<header><span class="step" title="Build order position">4</span><span class="id">E01</span><h4>Accounts</h4></header>
+<p class="badges"></p>
+<p>Delivers sign-up, sign-in, sessions and a basic profile for every user.</p>
+<p class="done"><span class="k">Done</span> a new person can create an account, sign in and land on their dashboard.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-5">OKR-5</a></p>
+<p><span class="k">Note</span> Replaces the seeded dev user used by the core loop.</p>
+<div class="saved"><span class="k">Saved for this epic</span><ul><li>Invite link lets a person view the group first; sign-up is needed only to act.</li></ul></div></article><article class="card epic iscore" id="e02">
+<header><span class="step" title="Build order position">1</span><span class="id">E02</span><h4>Groups &amp; members</h4></header>
+<p class="badges"><span class="badge core">Core loop</span><span class="badge f1">Feature 1 (core stories)</span><span class="badge first">First to take up</span></p>
+<p>Delivers creating a group (name, emoji, cover colour, currency), adding members, owner/member roles, invite links (after <a class="ref" href="#e01">E01</a>) and archiving.</p>
+<p class="done"><span class="k">Done</span> an owner can create a group, add three members and see them listed.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-5">OKR-5</a></p>
+<p><span class="k">Note</span> The core stories (create, add members, roles) need nothing from other epics; invites need <a class="ref" href="#e01">E01</a>.</p>
+<div class="saved"><span class="k">Saved for this epic</span><ul><li>Every group gets an emoji, name and cover colour, so they're not all "Group 1".</li><li>A member with a non-zero balance can't be removed (<a class="ref" href="#inv-5">INV-5</a>).</li></ul></div></article><article class="card epic iscore" id="e03">
+<header><span class="step" title="Build order position">2</span><span class="id">E03</span><h4>Expenses</h4></header>
+<p class="badges"><span class="badge core">Core loop</span><span class="badge f1">Feature 1</span></p>
+<p>Delivers fast logging of an expense (amount, description, payer, date) split equally across the group, leaving chosen participants out, plus edit and soft delete.</p>
+<p class="done"><span class="k">Done</span> a member logs an expense in under 10 seconds and the shares add up to the amount to the cent.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-1">OKR-1</a>, <a class="ref" href="#okr-3">OKR-3</a>, <a class="ref" href="#okr-5">OKR-5</a></p>
+<p><span class="k">Needs</span> Needs groups and memberships from <a class="ref" href="#e02">E02</a>.</p>
+<div class="saved"><span class="k">Saved for this epic</span><ul><li>Live preview of each person's share while typing.</li><li>Future-dated expenses are allowed for planned costs, and flagged.</li><li>Concurrent edits use an optimistic version check, never silent last-write-wins.</li></ul></div></article><article class="card epic iscore" id="e04">
+<header><span class="step" title="Build order position">3</span><span class="id">E04</span><h4>Balances</h4></header>
+<p class="badges"><span class="badge core">Core loop</span><span class="badge f2">Feature 2</span></p>
+<p>Delivers each member's net balance per group, who owes whom, and "why is my balance this?" tracing every number to its expenses and confirmed payments.</p>
+<p class="done"><span class="k">Done</span> every balance in a seeded group traces to its sources and the group sums to zero.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-1">OKR-1</a>, <a class="ref" href="#okr-2">OKR-2</a></p>
+<p><span class="k">Needs</span> Needs expenses from <a class="ref" href="#e03">E03</a>; reads settlements from <a class="ref" href="#e05">E05</a> once that exists.</p>
+<div class="saved"><span class="k">Saved for this epic</span><ul><li>Show the formula: "120.00 ÷ 3 = 40.00 each".</li><li>Big readable numbers: green for owed, red for owe.</li></ul></div></article><article class="card epic" id="e05">
+<header><span class="step" title="Build order position">5</span><span class="id">E05</span><h4>Settle up</h4></header>
+<p class="badges"></p>
+<p>Delivers a settle-up plan with the fewest payments, recording a payment, and receiver confirm or reject.</p>
+<p class="done"><span class="k">Done</span> a group with five members settles with at most four payments and reaches "all settled".</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-1">OKR-1</a>, <a class="ref" href="#okr-4">OKR-4</a></p>
+<p><span class="k">Needs</span> Needs balances from <a class="ref" href="#e04">E04</a> and accounts from <a class="ref" href="#e01">E01</a>.</p>
+<div class="saved"><span class="k">Saved for this epic</span><ul><li>Option to settle only within direct debts, never paying someone you don't know.</li><li>Pending vs confirmed states, like a banking app.</li></ul></div></article><article class="card epic" id="e06">
+<header><span class="step" title="Build order position">6</span><span class="id">E06</span><h4>Activity &amp; dashboard</h4></header>
+<p class="badges"></p>
+<p>Delivers the group activity feed and the personal dashboard (you owe / you're owed across all groups).</p>
+<p class="done"><span class="k">Done</span> every change in a group appears in its feed and the dashboard totals match the group balances.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-4">OKR-4</a>, <a class="ref" href="#okr-5">OKR-5</a></p>
+<p><span class="k">Needs</span> Needs <a class="ref" href="#e03">E03</a>, <a class="ref" href="#e04">E04</a> and <a class="ref" href="#e05">E05</a> events.</p>
+</article><article class="card epic" id="e07">
+<header><span class="step" title="Build order position">7</span><span class="id">E07</span><h4>Organise &amp; export</h4></header>
+<p class="badges"></p>
+<p>Delivers edit history per expense, categories and filters, search by description, and CSV export of a group's expenses and payments.</p>
+<p class="done"><span class="k">Done</span> a member can find last month's taxi expense in two steps and export the group to CSV.</p>
+
+<p><span class="k">Needs</span> Needs <a class="ref" href="#e03">E03</a> and <a class="ref" href="#e05">E05</a>.</p>
+</article><article class="card epic" id="e08">
+<header><span class="step" title="Build order position">8</span><span class="id">E08</span><h4>Reminders</h4></header>
+<p class="badges"></p>
+<p>Delivers a private, opt-in reminder digest for members who have owed money for 14+ days.</p>
+<p class="done"><span class="k">Done</span> an opted-in member gets one digest, never a public message.</p>
+<p><span class="k">Moves</span> <a class="ref" href="#okr-4">OKR-4</a></p>
+<p><span class="k">Needs</span> Needs <a class="ref" href="#e04">E04</a> and <a class="ref" href="#e01">E01</a> (email).</p>
+</article></div>
+</section>
+
+<section id="deferred-decisions-and-risks">
+<h2>Deferred decisions and risks</h2>
+<div class="grid"><article class="card oq" id="oq-1"><header><span class="id">OQ-1</span><span class="needed">Before E01</span></header><p class="q">Sign-in method (email magic link, OAuth, or password) and the email provider</p><p class="meta"><span class="k">Settled by</span> The architect, with <a class="ref" href="#e01">E01</a></p></article><article class="card oq" id="oq-2"><header><span class="id">OQ-2</span><span class="needed">Before E03</span></header><p class="q">Store a participant-share row per participant from day one, or compute equal shares on the fly? It decides how expensive the unequal-splits change will be.</p><p class="meta"><span class="k">Settled by</span> The architect</p></article><article class="card oq" id="oq-3"><header><span class="id">OQ-3</span><span class="needed">Before E05</span></header><p class="q">Fewest payments across the whole group, or within direct debts only, as the default</p><p class="meta"><span class="k">Settled by</span> <a class="ref" href="#e05">E05</a></p></article><article class="card oq" id="oq-4"><header><span class="id">OQ-4</span><span class="needed">Before E08</span></header><p class="q">Reminder timing, and the email provider for digests</p><p class="meta"><span class="k">Settled by</span> <a class="ref" href="#e08">E08</a></p></article><article class="card oq" id="oq-5"><header><span class="id">OQ-5</span><span class="needed">Before E02</span></header><p class="q">How the seeded dev user stands in for sign-in until <a class="ref" href="#e01">E01</a>, and how it's removed</p><p class="meta"><span class="k">Settled by</span> The architect</p></article></div>
+<h3>Risks to the whole</h3>
+<div class="grid three">
+<article class="card risk"><h4>Receiver confirmation adds friction</h4><p><a class="ref" href="#e05">E05</a>, the epic the product owner is least sure about.</p><p><span class="k">Mitigation</span>Watch the unconfirmed-settlements counter-metric from day one, and test the flow with real groups as soon as <a class="ref" href="#e05">E05</a> ships.</p></article>
+<article class="card risk"><h4>Rounding errors break trust</h4><p>Affects <a class="ref" href="#okr-1">OKR-1</a>.</p><p><span class="k">Mitigation</span><a class="ref" href="#inv-1">INV-1</a>, a pure balance module with unit tests, and the zero-sum check on every write.</p></article>
+<article class="card risk"><h4>Scope is ambitious</h4><p>For one release.</p><p><span class="k">Mitigation</span>The core loop ships and is validated first; <a class="ref" href="#e07">E07</a> and <a class="ref" href="#e08">E08</a> are the first to move to a later release if time runs short.</p></article>
+</div>
+</section>
+</div>
+</body>
+</html>
