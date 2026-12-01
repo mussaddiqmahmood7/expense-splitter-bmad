@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .opt h3{margin:0 0 6px;font-size:14px}
+  .opt p{margin:6px 0 0;font-size:12px;color:var(--muted-foreground)}
+  .phone{border-radius:var(--radius);padding:16px;min-height:300px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .big{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .chip{font-size:11px;padding:2px 8px;border-radius:999px}
+  .card{border-radius:10px;padding:10px}
+  .btn{border-radius:10px;padding:10px;text-align:center;font-weight:600;font-size:13px;margin-top:auto}
+  /* A: Receipt Calm */
+  .a{background:#FBF8F1;color:#1F2A44;font-family:ui-serif,Georgia,serif;border:1px dashed #C9BFA8}
+  .a .num{font-family:ui-monospace,Menlo,monospace}
+  .a .card{background:#fff;border:1px dashed #D8CFBA}
+  .a .owe{color:#B4372B}.a .owed{color:#22744A}
+  .a .btn{background:#1F2A44;color:#FBF8F1}
+  /* B: Fresh Fintech */
+  .b{background:#FFFFFF;color:#0F172A;font-family:ui-sans-serif,system-ui,sans-serif;border:1px solid #E2E8F0}
+  .b .card{background:#F1F5F9}
+  .b .owe{color:#DC2626}.b .owed{color:#059669}
+  .b .chip{background:#CCFBF1;color:#0F766E}
+  .b .btn{background:#0D9488;color:#fff}
+  /* C: Bold Playful */
+  .c{background:#1E1B4B;color:#EEF2FF;font-family:ui-rounded,system-ui,sans-serif}
+  .c .card{background:#312E81;border-radius:16px}
+  .c .owe{color:#FDA4AF}.c .owed{color:#86EFAC}
+  .c .chip{background:#FDE68A;color:#78350F}
+  .c .btn{background:#F472B6;color:#1E1B4B;border-radius:16px}
+</style></head><body>
+<div class="grid">
+  <div class="opt">
+    <h3>A · Receipt Calm</h3>
+    <div class="phone a">
+      <div class="row"><b>🍜 Team lunch</b><span class="chip" style="border:1px dashed #C9BFA8">EUR</span></div>
+      <div>You are owed</div><div class="big num owed">€ 46.80</div>
+      <div class="card"><div class="row"><span>Lunch · Sam paid</span><span class="num">€ 60.00</span></div><div class="row" style="font-size:11px;opacity:.7"><span>60.00 ÷ 4 = 15.00 each</span></div></div>
+      <div class="card"><div class="row"><span>Priya owes you</span><span class="num owe">€ 23.40</span></div></div>
+      <div class="btn">Settle up</div>
+    </div>
+    <p>Paper-receipt warmth, monospace numbers, dashed "bill" edges. Trust through "show the working".</p>
+  </div>
+  <div class="opt">
+    <h3>B · Fresh Fintech</h3>
+    <div class="phone b">
+      <div class="row"><b>🍜 Team lunch</b><span class="chip">EUR</span></div>
+      <div style="font-size:12px;color:#64748B">You are owed</div><div class="big owed">€46.80</div>
+      <div class="card"><div class="row"><span>Lunch · Sam paid</span><b>€60.00</b></div><div class="row" style="font-size:11px;color:#64748B"><span>€15.00 each · 4 people</span></div></div>
+      <div class="card"><div class="row"><span>Priya owes you</span><b class="owe">€23.40</b></div></div>
+      <div class="btn">Settle up</div>
+    </div>
+    <p>Clean white, teal accent, soft cards. Familiar banking-app clarity.</p>
+  </div>
+  <div class="opt">
+    <h3>C · Bold Playful</h3>
+    <div class="phone c">
+      <div class="row"><b>🍜 Team lunch</b><span class="chip">EUR</span></div>
+      <div style="font-size:12px;opacity:.8">You are owed</div><div class="big owed">€46.80</div>
+      <div class="card"><div class="row"><span>Lunch · Sam paid</span><b>€60.00</b></div><div class="row" style="font-size:11px;opacity:.75"><span>€15.00 each · 4 people</span></div></div>
+      <div class="card"><div class="row"><span>Priya owes you</span><b class="owe">€23.40</b></div></div>
+      <div class="btn">Settle up 🎉</div>
+    </div>
+    <p>Deep indigo, candy accents, rounded and fun. Social, friend-group energy.</p>
+  </div>
+</div>
+</body></html>

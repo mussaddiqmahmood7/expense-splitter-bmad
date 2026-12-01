@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core Loop Mockups</title>
+<style>
+:root{--bg:#FFFFFF;--fg:#0F172A;--muted:#F1F5F9;--mfg:#64748B;--border:#E2E8F0;--primary:#0F766E;--pfg:#FFFFFF;--psoft:#CCFBF1;--psoftfg:#115E59;--owed:#047857;--owe:#B91C1C;--pend:#FEF3C7;--pendfg:#92400E;--page:#F8FAFC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--fg:#E2E8F0;--muted:#162033;--mfg:#94A3B8;--border:#1E293B;--primary:#2DD4BF;--pfg:#0B1220;--psoft:#134E4A;--psoftfg:#CCFBF1;--owed:#34D399;--owe:#F87171;--pend:#422006;--pendfg:#FBBF24;--page:#050A14}}
+:root[data-theme="dark"]{--bg:#0B1220;--fg:#E2E8F0;--muted:#162033;--mfg:#94A3B8;--border:#1E293B;--primary:#2DD4BF;--pfg:#0B1220;--psoft:#134E4A;--psoftfg:#CCFBF1;--owed:#34D399;--owe:#F87171;--pend:#422006;--pendfg:#FBBF24;--page:#050A14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mfg);font-size:13px;margin:0 0 20px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:1200px}
+figure{margin:0}figcaption{font-size:12px;color:var(--mfg);margin-top:8px}
+.phone{background:var(--bg);border:1px solid var(--border);border-radius:24px;padding:16px;min-height:520px;display:flex;flex-direction:column;gap:10px;position:relative}
+.bar{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#FDE68A}
+.label{font-size:13px;color:var(--mfg)}
+.hero{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.owed{color:var(--owed)}.owe{color:var(--owe)}
+.tabs{display:flex;border-bottom:1px solid var(--border);font-size:13px}
+.tabs span{padding:8px 12px;color:var(--mfg)}.tabs .on{color:var(--primary);border-bottom:2px solid var(--primary);font-weight:600}
+.row{background:var(--muted);border-radius:10px;padding:10px 12px}
+.r{display:flex;justify-content:space-between;gap:8px}
+.w{font-size:12px;color:var(--mfg);margin-top:2px}
+.del{text-decoration:line-through;opacity:.6}
+.btn{min-height:44px;border-radius:10px;background:var(--primary);color:var(--pfg);font-weight:600;display:grid;place-items:center;margin-top:auto}
+.btn2{min-height:44px;border-radius:10px;border:1px solid var(--border);display:grid;place-items:center;font-weight:600}
+.fab{position:absolute;right:16px;bottom:16px;padding:0 18px}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
+.pend{background:var(--pend);color:var(--pendfg)}.conf{background:var(--psoft);color:var(--psoftfg)}
+.field{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.amt{font-size:28px;font-weight:700}
+.pp{display:flex;gap:6px;flex-wrap:wrap}.pp span{padding:6px 10px;border-radius:999px;font-size:13px;background:var(--psoft);color:var(--psoftfg)}.pp .off{background:var(--muted);color:var(--mfg);text-decoration:line-through}
+.sheet{border-top:4px solid var(--border);border-radius:14px 14px 0 0}
+</style></head><body>
+<h1>Core loop · Fresh Fintech with show-the-working</h1>
+<p class="sub">Sample data from EXPERIENCE.md key flows. DESIGN.md and EXPERIENCE.md win over these mockups if they disagree.</p>
+<div class="grid">
+
+<figure><div class="phone">
+  <div class="bar"><span>←</span><div class="av">🍜</div><span>Team lunch</span><span class="chip conf" style="margin-left:auto">EUR</span></div>
+  <div class="label">You are owed</div>
+  <div class="hero mono owed">€ 40.00</div>
+  <div class="tabs"><span class="on">Expenses</span><span>Balances</span><span>Activity</span></div>
+  <div class="row"><div class="r"><span>Lunch · Sam paid</span><b class="mono">€ 60.00</b></div><div class="w mono">60.00 ÷ 3 = 20.00 each · Jo left out</div></div>
+  <div class="row del"><div class="r"><span>Coffee · Alex paid</span><b class="mono">€ 9.00</b></div><div class="w">Deleted · stays in history</div></div>
+  <div class="btn fab">+ Add expense</div>
+</div><figcaption>1 · Group (UJ-1 climax): one hero balance, words plus colour.</figcaption></figure>
+
+<figure><div class="phone sheet">
+  <div class="bar"><span>Add expense</span><span style="margin-left:auto;color:var(--mfg)">✕</span></div>
+  <div class="field"><div class="label">Amount</div><div class="amt mono">€ 60.00</div></div>
+  <div class="field"><div class="label">Description</div>Lunch</div>
+  <div class="field r"><span><span class="label">Paid by</span><br>Sam</span><span><span class="label">Date</span><br>Today</span></div>
+  <div class="label">Split equally between</div>
+  <div class="pp"><span>Sam</span><span>Priya</span><span>Alex</span><span class="off">Jo</span></div>
+  <div class="row"><div class="w mono" style="margin:0">60.00 ÷ 3 = 20.00 each</div></div>
+  <div class="btn">Save expense</div>
+</div><figcaption>2 · Add expense: live split preview with the working.</figcaption></figure>
+
+<figure><div class="phone sheet">
+  <div class="bar"><span>Why is my balance this?</span></div>
+  <div class="label">You owe</div><div class="hero mono owe">€ 23.40</div>
+  <div class="row"><div class="r"><span>Lunch Mon · Sam</span><span class="mono">+ 15.00</span></div><div class="w mono">60.00 ÷ 4 = 15.00</div></div>
+  <div class="row"><div class="r"><span>Lunch Wed · Sam</span><span class="mono">+ 12.40</span></div><div class="w mono">37.20 ÷ 3 = 12.40</div></div>
+  <div class="row"><div class="r"><span>Lunch Fri · Sam</span><span class="mono">+ 11.00</span></div><div class="w mono">44.00 ÷ 4 = 11.00</div></div>
+  <div class="row"><div class="r"><span>You paid Sam</span><span class="mono">− 15.00</span></div><div class="w">Confirmed by Sam</div></div>
+  <div class="r" style="border-top:1px solid var(--border);padding-top:8px;font-weight:700"><span>Total</span><span class="mono owe">€ 23.40</span></div>
+</div><figcaption>3 · Why is my balance this? (UJ-2): every line adds up to the cent.</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="bar"><span>←</span><span>Settle up</span></div>
+  <div class="label">2 payments clear the group</div>
+  <div class="row"><div class="r"><span>Priya → Sam</span><b class="mono">€ 23.40</b></div><div class="r" style="margin-top:6px"><span class="chip pend">Pending · waiting for Sam</span></div></div>
+  <div class="row"><div class="r"><span>Alex → Sam</span><b class="mono">€ 16.60</b></div><div class="r" style="margin-top:6px"><span class="chip conf">Confirmed</span></div></div>
+  <div class="label" style="margin-top:6px">Sam sees on Priya's payment:</div>
+  <div class="r" style="gap:10px"><div class="btn2" style="flex:1">Reject</div><div class="btn" style="flex:1;margin:0">Confirm</div></div>
+  <div class="btn">Record a payment</div>
+</div><figcaption>4 · Settle up (UJ-3): pending does not move balances until confirmed.</figcaption></figure>
+
+</div></body></html>

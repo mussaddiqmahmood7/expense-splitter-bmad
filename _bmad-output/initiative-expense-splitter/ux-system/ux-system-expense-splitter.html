@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Splitter UX</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#14181f;--mute:#4b5565;--line:#d5dae3;--accent:#0F766E;--accent-soft:#CCFBF1;--accent-ink:#115E59;--warn:#8a5a00;--warn-bg:#fff2d6;
+--p-bg:#FFFFFF;--p-fg:#0F172A;--p-muted:#F1F5F9;--p-mfg:#64748B;--p-border:#E2E8F0;--p-primary:#0F766E;--p-pfg:#FFFFFF;--p-psoft:#CCFBF1;--p-psoftfg:#115E59;--p-owed:#047857;--p-owe:#B91C1C;--p-pend:#FEF3C7;--p-pendfg:#92400E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f131a;--surface:#181e28;--ink:#eef1f6;--mute:#a9b3c4;--line:#324055;--accent:#2DD4BF;--accent-soft:#134E4A;--accent-ink:#CCFBF1;--warn:#f1c566;--warn-bg:#35290d;
+--p-bg:#0B1220;--p-fg:#E2E8F0;--p-muted:#162033;--p-mfg:#94A3B8;--p-border:#1E293B;--p-primary:#2DD4BF;--p-pfg:#0B1220;--p-psoft:#134E4A;--p-psoftfg:#CCFBF1;--p-owed:#34D399;--p-owe:#F87171;--p-pend:#422006;--p-pendfg:#FBBF24}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 4rem}
+a{color:var(--accent)}
+header.top{padding:3rem 0 1.5rem}
+.eyebrow{color:var(--mute);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font-size:2.3rem;line-height:1.15;margin:.3rem 0 .8rem}
+h2{font-size:1.7rem;margin:3rem 0 1rem;padding-top:1rem;border-top:3px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6rem 0 .5rem}
+.pill{background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:.15rem .8rem;font-size:.8rem;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 16px;margin:0 -16px}
+nav.toc ul{list-style:none;margin:0;padding:0;display:flex;gap:.4rem 1rem;flex-wrap:wrap;font-size:.8rem}
+nav.toc a{text-decoration:none;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
+.callout{border-left:6px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:.9rem 1.2rem;margin:1.2rem 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.callout b.t{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:.7rem;align-items:center;font-size:.85rem}
+.sw i{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
+.sw b{display:block}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.tbl{overflow-x:auto}
+code{font-size:.85em;background:var(--accent-soft);color:var(--accent-ink);padding:.05rem .35rem;border-radius:6px}
+ol{padding-left:1.3rem}li{margin:.25rem 0}
+.fail{color:var(--mute);font-size:.9rem}
+/* phones */
+.phones{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+figure{margin:0}figcaption{font-size:.8rem;color:var(--mute);margin-top:.4rem}
+.ph{background:var(--p-bg);color:var(--p-fg);border:1px solid var(--p-border);border-radius:24px;padding:14px;min-height:470px;display:flex;flex-direction:column;gap:9px;position:relative;font-size:14px;line-height:1.4}
+.ph .bar{display:flex;align-items:center;gap:8px;font-weight:600}
+.ph .av{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:#FDE68A}
+.ph .lb{font-size:12px;color:var(--p-mfg)}
+.ph .hero{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ph .owed{color:var(--p-owed)}.ph .owe{color:var(--p-owe)}
+.ph .tabs{display:flex;border-bottom:1px solid var(--p-border);font-size:12px}.ph .tabs span{padding:6px 10px;color:var(--p-mfg)}.ph .tabs .on{color:var(--p-primary);border-bottom:2px solid var(--p-primary);font-weight:600}
+.ph .row{background:var(--p-muted);border-radius:10px;padding:8px 10px}
+.ph .r{display:flex;justify-content:space-between;gap:6px}
+.ph .w{font-size:11px;color:var(--p-mfg);margin-top:2px}
+.ph .del{text-decoration:line-through;opacity:.6}
+.ph .btn{min-height:44px;border-radius:10px;background:var(--p-primary);color:var(--p-pfg);font-weight:600;display:grid;place-items:center;margin-top:auto}
+.ph .btn2{min-height:44px;border-radius:10px;border:1px solid var(--p-border);display:grid;place-items:center;font-weight:600}
+.ph .fab{position:absolute;right:14px;bottom:14px;padding:0 16px}
+.ph .chip{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:600}
+.ph .pend{background:var(--p-pend);color:var(--p-pendfg)}.ph .conf{background:var(--p-psoft);color:var(--p-psoftfg)}
+.ph .field{border:1px solid var(--p-border);border-radius:10px;padding:8px 10px}
+.ph .amt{font-size:24px;font-weight:700}
+.ph .pp{display:flex;gap:5px;flex-wrap:wrap}.ph .pp span{padding:5px 9px;border-radius:999px;font-size:12px;background:var(--p-psoft);color:var(--p-psoftfg)}.ph .pp .off{background:var(--p-muted);color:var(--p-mfg);text-decoration:line-through}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top">
+<p class="eyebrow">Expense Splitter · Initiative UX system · Sally (UX)</p>
+<h1>A ledger people trust: every number shows its working</h1>
+<div class="chips"><span class="pill">Mobile-first web</span><span class="pill">shadcn/ui delta</span><span class="pill">Light + dark</span><span class="pill">WCAG 2.2 AA</span></div>
+<p>The shared look and behaviour for every epic. The rules live in <a href="DESIGN.md">DESIGN.md</a> (look) and <a href="EXPERIENCE.md">EXPERIENCE.md</a> (behaviour). Where this page and those files disagree, the files win.</p>
+</header>
+<nav class="toc"><ul><li><a href="#screens">Screens</a></li><li><a href="#direction">Direction</a></li><li><a href="#tokens">Tokens</a></li><li><a href="#ia">Surfaces</a></li><li><a href="#states">States</a></li><li><a href="#voice">Voice &amp; a11y</a></li><li><a href="#flows">Flows</a></li><li><a href="#assume">Assumptions</a></li></ul></nav>
+
+<h2 id="screens">The core loop on a phone</h2>
+<div class="phones">
+<figure><div class="ph">
+  <div class="bar"><span>←</span><div class="av">🍜</div><span>Team lunch</span><span class="chip conf" style="margin-left:auto">EUR</span></div>
+  <div class="lb">You are owed</div><div class="hero mono owed">€ 40.00</div>
+  <div class="tabs"><span class="on">Expenses</span><span>Balances</span><span>Activity</span></div>
+  <div class="row"><div class="r"><span>Lunch · Sam paid</span><b class="mono">€ 60.00</b></div><div class="w mono">60.00 ÷ 3 = 20.00 each · Jo left out</div></div>
+  <div class="row del"><div class="r"><span>Coffee · Alex paid</span><b class="mono">€ 9.00</b></div><div class="w">Deleted · stays in history</div></div>
+  <div class="btn fab">+ Add expense</div>
+</div><figcaption>Group (UJ-1): one hero balance, words plus colour.</figcaption></figure>
+<figure><div class="ph">
+  <div class="bar"><span>Add expense</span><span style="margin-left:auto;color:var(--p-mfg)">✕</span></div>
+  <div class="field"><div class="lb">Amount</div><div class="amt mono">€ 60.00</div></div>
+  <div class="field"><div class="lb">Description</div>Lunch</div>
+  <div class="field r"><span><span class="lb">Paid by</span><br>Sam</span><span><span class="lb">Date</span><br>Today</span></div>
+  <div class="lb">Split equally between</div>
+  <div class="pp"><span>Sam</span><span>Priya</span><span>Alex</span><span class="off">Jo</span></div>
+  <div class="row"><div class="w mono" style="margin:0">60.00 ÷ 3 = 20.00 each</div></div>
+  <div class="btn">Save expense</div>
+</div><figcaption>Add expense: live split preview with the working.</figcaption></figure>
+<figure><div class="ph">
+  <div class="bar"><span>Why is my balance this?</span></div>
+  <div class="lb">You owe</div><div class="hero mono owe">€ 23.40</div>
+  <div class="row"><div class="r"><span>Lunch Mon · Sam</span><span class="mono">+ 15.00</span></div><div class="w mono">60.00 ÷ 4 = 15.00</div></div>
+  <div class="row"><div class="r"><span>Lunch Wed · Sam</span><span class="mono">+ 12.40</span></div><div class="w mono">37.20 ÷ 3 = 12.40</div></div>
+  <div class="row"><div class="r"><span>Lunch Fri · Sam</span><span class="mono">+ 11.00</span></div><div class="w mono">44.00 ÷ 4 = 11.00</div></div>
+  <div class="row"><div class="r"><span>You paid Sam</span><span class="mono">− 15.00</span></div><div class="w">Confirmed by Sam</div></div>
+  <div class="r" style="border-top:1px solid var(--p-border);padding-top:6px;font-weight:700"><span>Total</span><span class="mono owe">€ 23.40</span></div>
+</div><figcaption>Why is my balance this? (UJ-2): adds up to the cent.</figcaption></figure>
+<figure><div class="ph">
+  <div class="bar"><span>←</span><span>Settle up</span></div>
+  <div class="lb">2 payments clear the group</div>
+  <div class="row"><div class="r"><span>Priya → Sam</span><b class="mono">€ 23.40</b></div><div style="margin-top:5px"><span class="chip pend">Pending · waiting for Sam</span></div></div>
+  <div class="row"><div class="r"><span>Alex → Sam</span><b class="mono">€ 16.60</b></div><div style="margin-top:5px"><span class="chip conf">Confirmed</span></div></div>
+  <div class="lb">Sam sees on Priya's payment:</div>
+  <div class="r" style="gap:8px"><div class="btn2" style="flex:1">Reject</div><div class="btn" style="flex:1;margin:0">Confirm</div></div>
+  <div class="btn">Record a payment</div>
+</div><figcaption>Settle up (UJ-3): pending never moves balances.</figcaption></figure>
+</div>
+
+<h2 id="direction">Direction: Fresh Fintech, showing the working</h2>
+<div class="grid">
+<div class="card"><b>A · Receipt Calm</b><p class="fail">Paper warmth, dashed edges. Kept one idea: monospace money with the working line.</p></div>
+<div class="card" style="border:2px solid var(--accent)"><b>B · Fresh Fintech ✓</b><p class="fail">Clean white, teal, soft cards. Matches the "like a banking app" note for settle up.</p></div>
+<div class="card"><b>C · Bold Playful</b><p class="fail">Indigo and candy colours. Too loud for money people need to trust.</p></div>
+</div>
+<p>Compare all three side by side in <a href=".working/directions.html">the directions sketch</a>.</p>
+
+<h2 id="tokens">Tokens</h2>
+<div class="grid">
+<div class="sw"><i style="background:#0F766E"></i><span><b>Primary teal</b><span class="mono">#0F766E · 5.5:1</span><br>Buttons, active tab, focus</span></div>
+<div class="sw"><i style="background:#047857"></i><span><b>Owed green</b><span class="mono">#047857 · 5.5:1</span><br>Money owed to you only</span></div>
+<div class="sw"><i style="background:#B91C1C"></i><span><b>Owe red</b><span class="mono">#B91C1C · 6.5:1</span><br>Money you owe only</span></div>
+<div class="sw"><i style="background:#FEF3C7"></i><span><b>Pending amber</b><span class="mono">#92400E on #FEF3C7 · 6.4:1</span><br>Awaiting confirmation</span></div>
+<div class="sw"><i style="background:#F1F5F9"></i><span><b>Muted card</b><span class="mono">#F1F5F9</span><br>Money rows</span></div>
+<div class="sw"><i style="background:#0B1220"></i><span><b>Dark surface</b><span class="mono">#0B1220</span><br>Dark mode base</span></div>
+</div>
+<div class="tbl" style="margin-top:1rem"><table>
+<tr><th>Token</th><th>Value</th><th>Use</th></tr>
+<tr><td><code>amount-hero</code></td><td class="mono">36px mono bold</td><td>One big balance per screen</td></tr>
+<tr><td><code>amount</code> / <code>working</code></td><td class="mono">15px / 12px mono</td><td>Every money figure and the arithmetic under it</td></tr>
+<tr><td><code>rounded</code></td><td class="mono">6 / 10 / 14 / full</td><td>Inputs, buttons and rows / sheets and avatar / chips</td></tr>
+<tr><td><code>tap-target</code></td><td class="mono">44px</td><td>Minimum height of anything tappable</td></tr>
+<tr><td><code>content-max</code></td><td class="mono">640px</td><td>One column, even on desktop</td></tr>
+</table></div>
+
+<h2 id="ia">Surfaces</h2>
+<div class="tbl"><table>
+<tr><th>Surface</th><th>Route</th><th>Epic</th></tr>
+<tr><td>Dashboard</td><td class="mono">/</td><td>E06 (group list until then)</td></tr>
+<tr><td>New group</td><td class="mono">/groups/new</td><td>E02</td></tr>
+<tr><td>Group: Expenses · Balances · Activity</td><td class="mono">/groups/[id]</td><td>E02–E05</td></tr>
+<tr><td>Add / edit expense</td><td>sheet</td><td>E03</td></tr>
+<tr><td>Why is my balance this?</td><td>sheet</td><td>E04</td></tr>
+<tr><td>Settle up</td><td class="mono">/groups/[id]/settle</td><td>E05</td></tr>
+<tr><td>Members</td><td class="mono">/groups/[id]/members</td><td>E02</td></tr>
+<tr><td>Join</td><td class="mono">/join/[token]</td><td>E01, E02</td></tr>
+<tr><td>Sign in / profile</td><td class="mono">/signin, /me</td><td>E01 (seeded dev user until then)</td></tr>
+</table></div>
+<p>Top bar with back arrow, no bottom tabs. One sheet at a time; a confirm dialog may sit on a sheet, nothing deeper.</p>
+
+<h2 id="states">States and behaviour</h2>
+<div class="tbl"><table>
+<tr><th>State</th><th>Rule</th></tr>
+<tr><td>Empty</td><td>One plain line plus the next action ("No expenses yet" + Add expense)</td></tr>
+<tr><td>Loading</td><td>Skeleton money rows; never a full-screen spinner or a stale balance shown as current</td></tr>
+<tr><td>Saving</td><td>"Saving…" on a disabled button; row appears only after the server confirms</td></tr>
+<tr><td>Error</td><td>Inline for validation; toast with Retry for network; input kept</td></tr>
+<tr><td>Offline</td><td>Banner, read-only; no offline queue in release 1</td></tr>
+<tr><td>Permission</td><td>"You don't have access to this group" (INV-2)</td></tr>
+<tr><td>Pending</td><td>Amber chip; balances unchanged until confirmed (INV-6)</td></tr>
+<tr><td>All settled</td><td>Hero reads "All settled" in muted colour; no confetti</td></tr>
+</table></div>
+<div class="callout"><b class="t">Behaviour rules every epic follows</b>
+<p>Money is entered with a decimal keyboard and stored as cents. The split preview shows remainder cents ("+0.01 to Sam"). Blocked actions say why ("Settle €12.40 first"). Deletes are soft and say "It stays in history". An edit conflict shows both versions and never overwrites silently.</p></div>
+
+<h2 id="voice">Voice and accessibility</h2>
+<div class="grid">
+<div class="card"><b>Voice: plain, friendly, exact</b><p>"You owe Sam €12.40". Verbs on buttons. Errors say what to do. No jokes about debt, no shaming, no public rankings.</p></div>
+<div class="card"><b>Floor: WCAG 2.2 AA</b><p>4.5:1 text contrast. Owed and owe always in words, never colour alone. 44px targets, visible focus, money read aloud as words, reduced motion honoured.</p></div>
+</div>
+
+<h2 id="flows">Key flows</h2>
+<div class="grid">
+<div class="card"><b>UJ-1 · Sam logs the team lunch</b><ol><li>New group "Team lunch" 🍜 EUR</li><li>Adds Priya, Alex, Jo</li><li>Add expense 60.00, leaves Jo out</li><li>Preview: 60.00 ÷ 3 = 20.00 each</li><li><b>Saves → "You are owed €40.00"</b></li></ol><p class="fail">Fails: 0 or 60.001 rejected at the field; network error keeps the form.</p></div>
+<div class="card"><b>UJ-2 · Priya checks her balance</b><ol><li>Sees "You owe €23.40"</li><li>Taps the number</li><li><b>Three lunches and one payment add to exactly 23.40</b></li></ol><p class="fail">Fails: a later-deleted expense shows struck through and is not counted.</p></div>
+<div class="card"><b>UJ-3 · Sam settles the month</b><ol><li>Opens Settle up, fewest payments</li><li>Priya records €23.40 → Pending</li><li><b>Sam confirms → "All settled"</b></li><li>Each step in Activity</li></ol><p class="fail">Fails: Sam rejects; Priya is told, balance unchanged.</p></div>
+<div class="card"><b>UJ-4 · A new teammate joins</b><ol><li>Opens invite, sees the group read-only</li><li><b>Joins, signs up, owes nothing</b></li></ol><p class="fail">Fails: used or revoked link says "Ask Sam for a new one".</p></div>
+</div>
+
+<h2 id="assume">Assumptions to confirm</h2>
+<div class="callout warn"><b class="t">Needs the human</b>
+<p>1. Direction B was picked by the agent to keep moving; A or C can still be chosen before E02.</p>
+<p>2. shadcn/ui and Tailwind are new dependencies and need approval in the setup story.</p>
+<p>3. WCAG 2.2 AA is the accessibility target.</p></div>
+</div></body></html>
