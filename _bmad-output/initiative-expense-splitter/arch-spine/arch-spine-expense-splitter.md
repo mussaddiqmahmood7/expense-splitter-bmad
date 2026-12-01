@@ -95,7 +95,7 @@ Rules: arrows point one way only. `src/domain` imports nothing from `src/server`
 ### AD-5 — One guarded write path: `withGroupWrite`
 - **Binds:** all writes to group data
 - **Prevents:** a write that skips the membership check (INV-2), skips the activity entry (INV-3), or leaves the group off zero (OKR-1 Good).
-- **Rule:** every group mutation runs inside `withGroupWrite({ groupId, actorId, activity }, fn)`, which in one transaction: checks the actor is an active member (else `NOT_A_MEMBER`), runs `fn`, inserts the activity entry, recomputes the group's balances and throws `ZERO_SUM_VIOLATION` (rolling back) if they do not sum to 0.
+- **Rule:** every group mutation runs inside `withGroupWrite({ groupId, actorId, activity }, fn)`, which in one transaction: checks the actor is an active member (else `NOT_FOUND`, per AD-6), runs `fn`, inserts the activity entry, recomputes the group's balances and throws `ZERO_SUM_VIOLATION` (rolling back) if they do not sum to 0.
 
 ### AD-6 — Group reads go through a membership guard
 - **Binds:** all reads of group data
