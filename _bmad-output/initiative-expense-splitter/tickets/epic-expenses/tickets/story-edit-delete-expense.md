@@ -11,7 +11,8 @@ refined: true
 hitl: false
 risk: medium
 developer: { tier: standard, model: claude-sonnet-5-5, effort: medium }
-reviewer: { provider: gemini, model: gemini-4-hydrogen, effort: medium }
+reviewer: { provider: claude, model: claude-opus-5-5, effort: medium }
+qa: { provider: claude, model: claude-sonnet-5-5, effort: medium }
 ---
 
 # Members edit or delete an expense without losing history

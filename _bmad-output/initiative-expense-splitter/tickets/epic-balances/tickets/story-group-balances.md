@@ -11,7 +11,8 @@ refined: true
 hitl: false
 risk: high
 developer: { tier: deep, model: claude-opus-5-5, effort: high }
-reviewer: { provider: gemini, model: gemini-4-hydrogen, effort: high }
+reviewer: { provider: claude, model: claude-opus-5-5, effort: high }
+qa: { provider: claude, model: claude-sonnet-5-5, effort: medium }
 ---
 
 # Each member sees their balance and who owes whom

@@ -95,7 +95,7 @@ Rules: arrows point one way only. `src/domain` imports nothing from `src/server`
 ### AD-5 — One guarded write path: `withGroupWrite`
 - **Binds:** all writes to group data
 - **Prevents:** a write that skips the membership check (INV-2), skips the activity entry (INV-3), or leaves the group off zero (OKR-1 Good).
-- **Rule:** every group mutation runs inside `withGroupWrite({ groupId, actorId, activity }, fn)`, which in one transaction: checks the actor is an active member (else `NOT_A_MEMBER`), runs `fn`, inserts the activity entry, recomputes the group's balances and throws `ZERO_SUM_VIOLATION` (rolling back) if they do not sum to 0.
+- **Rule:** every group mutation runs inside `withGroupWrite({ groupId, actorId, activity }, fn)`, which in one transaction: checks the actor is an active member (else `NOT_FOUND`, per AD-6), runs `fn`, inserts the activity entry, recomputes the group's balances and throws `ZERO_SUM_VIOLATION` (rolling back) if they do not sum to 0.
 
 ### AD-6 — Group reads go through a membership guard
 - **Binds:** all reads of group data
@@ -121,7 +121,7 @@ Rules: arrows point one way only. `src/domain` imports nothing from `src/server`
 
 ### AD-11 — Error envelope
 - **Binds:** all route handlers
-- **Rule:** errors return `{ "error": { "code": "UPPER_SNAKE", "message": "plain sentence", "fields"?: { "<field>": "message" } } }`. Codes map to status: `VALIDATION_FAILED` 400, `NOT_FOUND` 404, `VERSION_CONFLICT` 409, `BALANCE_NOT_ZERO` 409, `ZERO_SUM_VIOLATION` 500.
+- **Rule:** errors return `{ "error": { "code": "UPPER_SNAKE", "message": "plain sentence", "fields"?: { "<field>": "message" } } }`. Codes map to status: `VALIDATION_FAILED` 400, `FORBIDDEN` 403 (a member lacks the role), `NOT_FOUND` 404, `ALREADY_MEMBER` 409, `CURRENCY_LOCKED` 409 (group already has an expense, INV-7), `VERSION_CONFLICT` 409 (carries the current record as `error.current`, AD-8), `EXPENSE_DELETED` 409 (the expense was soft-deleted and cannot be changed), `BALANCE_NOT_ZERO` 409, `ZERO_SUM_VIOLATION` 500, `INTERNAL` 500 (unexpected; no details leaked).
 
 ## Consistency conventions
 
