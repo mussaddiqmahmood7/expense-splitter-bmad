@@ -25,6 +25,10 @@ export function buildSharePreview(
   }
   if (total <= 0) return null;
   const split = splitEqually(total, participants.map((p) => p.id));
-  const shares = participants.map((p) => ({ id: p.id, name: p.name, amountCents: split.get(p.id) as Cents }));
+  const shares: PreviewShare[] = participants.map((p) => {
+    const amountCents = split.get(p.id);
+    if (amountCents === undefined) throw new Error(`splitEqually returned no share for ${p.id}`);
+    return { id: p.id, name: p.name, amountCents };
+  });
   return { shares, line: workingLine(total, shares) };
 }

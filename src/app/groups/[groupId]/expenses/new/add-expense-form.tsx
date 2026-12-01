@@ -241,21 +241,23 @@ export function AddExpenseForm({
             {errors.participantMembershipIds}
           </p>
         ) : null}
-        {preview ? (
-          <div className="rounded-md bg-muted px-3 py-2.5" aria-live="polite">
-            <ul className="flex flex-col gap-1">
-              {preview.shares.map((share) => (
-                <li key={share.id} className="flex items-baseline justify-between gap-2 text-[14px]">
-                  <span>{share.name}</span>
-                  <span className="money">
-                    {symbol} {formatCents(share.amountCents)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="money mt-1.5 text-[12px] text-muted-foreground">{preview.line}</p>
-          </div>
-        ) : null}
+        <div aria-live="polite">
+          {preview ? (
+            <div className="rounded-md bg-muted px-3 py-2.5">
+              <ul className="flex flex-col gap-1">
+                {preview.shares.map((share) => (
+                  <li key={share.id} className="flex items-baseline justify-between gap-2 text-[14px]">
+                    <span>{share.name}</span>
+                    <span className="money">
+                      {symbol} {formatCents(share.amountCents)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="money mt-1.5 text-[12px] text-muted-foreground">{preview.line}</p>
+            </div>
+          ) : null}
+        </div>
       </fieldset>
       {formError ? (
         <p role="alert" className="text-[13px] text-destructive">
