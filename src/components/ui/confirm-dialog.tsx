@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -25,6 +25,7 @@ export function ConfirmDialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -35,14 +36,14 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="confirm-title"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onCancel();
       }}
       className="m-auto w-[min(92vw,24rem)] rounded-lg bg-background p-4 text-foreground backdrop:bg-foreground/40"
     >
-      <h2 id="confirm-title" className="text-[17px] font-bold">
+      <h2 id={titleId} className="text-[17px] font-bold">
         {title}
       </h2>
       <div className="mt-2 text-[14px]">{children}</div>

@@ -144,7 +144,9 @@ describe("edit and delete expenses (story 3.3)", () => {
       updateExpense(t.groupId, priya.id, id, edit(t, 1, { amount: "80.00" })),
     ]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]?.reason).toMatchObject({ code: "VERSION_CONFLICT" });
     expect((await row(id)).version).toBe(2);
   });
 

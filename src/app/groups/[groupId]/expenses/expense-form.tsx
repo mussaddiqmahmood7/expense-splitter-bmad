@@ -152,7 +152,7 @@ export function ExpenseForm({
       const failure: unknown = await response.json().catch(() => undefined);
       if (editing) {
         const outcome = readEditFailure(failure);
-        if (outcome.kind === "deleted" || (outcome.kind === "conflict" && outcome.current.deleted)) {
+        if (outcome.kind === "deleted") {
           setGone(true);
           setSaving(false);
           return;
