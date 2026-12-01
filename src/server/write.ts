@@ -16,6 +16,10 @@ export type ActivityInput = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}
+
 /**
  * Membership guard (AD-6). Non-members, unknown groups and malformed ids all
  * get the same NOT_FOUND so group ids cannot be probed.

@@ -8,6 +8,7 @@ const base =
 const variants = {
   primary: "bg-primary text-primary-foreground",
   secondary: "bg-muted text-foreground",
+  destructive: "bg-destructive text-white",
 } as const;
 
 export function buttonClass(variant: keyof typeof variants = "primary", extra = ""): string {

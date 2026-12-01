@@ -7,6 +7,7 @@ const STATUS = {
   NOT_FOUND: 404,
   ALREADY_MEMBER: 409,
   VERSION_CONFLICT: 409,
+  EXPENSE_DELETED: 409,
   BALANCE_NOT_ZERO: 409,
   CURRENCY_LOCKED: 409,
   ZERO_SUM_VIOLATION: 500,
@@ -15,18 +16,26 @@ const STATUS = {
 export type ErrorCode = keyof typeof STATUS;
 
 export type ErrorEnvelope = {
-  error: { code: ErrorCode | "INTERNAL"; message: string; fields?: Record<string, string> };
+  error: {
+    code: ErrorCode | "INTERNAL";
+    message: string;
+    fields?: Record<string, string>;
+    /** The record as it is now, on VERSION_CONFLICT (AD-8). */
+    current?: unknown;
+  };
 };
 
 export class AppError extends Error {
   readonly code: ErrorCode;
   readonly fields?: Record<string, string>;
+  readonly current?: unknown;
 
-  constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
+  constructor(code: ErrorCode, message: string, fields?: Record<string, string>, current?: unknown) {
     super(message);
     this.name = "AppError";
     this.code = code;
     this.fields = fields;
+    this.current = current;
   }
 }
 
@@ -53,7 +62,12 @@ export function errorResponse(error: unknown): Response {
   if (error instanceof ZodError) error = validationError(error);
   if (error instanceof AppError) {
     const body: ErrorEnvelope = {
-      error: { code: error.code, message: error.message, ...(error.fields ? { fields: error.fields } : {}) },
+      error: {
+        code: error.code,
+        message: error.message,
+        ...(error.fields ? { fields: error.fields } : {}),
+        ...(error.current !== undefined ? { current: error.current } : {}),
+      },
     };
     return Response.json(body, { status: STATUS[error.code] });
   }

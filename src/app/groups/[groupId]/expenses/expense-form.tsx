@@ -5,9 +5,12 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ExpenseConflict } from "@/components/expense-conflict";
 import { Toast } from "@/components/ui/toast";
-import { buildSharePreview, formatCents } from "@/domain/money";
+import { versionSummary, type VersionSummary } from "@/domain/expenses";
+import { buildSharePreview, formatCents, toCents } from "@/domain/money";
 import { recordTiming } from "@/lib/metrics";
+import { readEditFailure, type ExpenseRecord } from "@/server/expenses/conflict";
 import { addExpenseSchema, PARTICIPANTS_MESSAGE } from "@/server/expenses/schema";
 
 type FieldName = "amount" | "description" | "paidByMembershipId" | "date" | "participantMembershipIds";
@@ -50,33 +53,52 @@ function recordSince(start: number | null): void {
 
 const noSubscribe = () => () => {};
 
-export function AddExpenseForm({
+/** The expense being edited, as the edit page read it (AD-8: `version` goes back with the save). */
+export type EditingExpense = {
+  id: string;
+  version: number;
+  amount: string;
+  description: string;
+  paidByMembershipId: string;
+  date: string;
+  participantIds: string[];
+};
+
+/** The add form, and the same form pre-filled for an edit (story 3.3). */
+export function ExpenseForm({
   groupId,
   symbol,
   members,
   defaultPayerId,
+  editing,
 }: {
   groupId: string;
   symbol: string;
   /** In split order (membership createdAt, then id) so the preview matches the server (AD-2). */
   members: { id: string; name: string }[];
   defaultPayerId: string;
+  editing?: EditingExpense;
 }) {
   const router = useRouter();
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [paidByMembershipId, setPaidBy] = useState(defaultPayerId);
+  const [amount, setAmount] = useState(editing?.amount ?? "");
+  const [description, setDescription] = useState(editing?.description ?? "");
+  const [paidByMembershipId, setPaidBy] = useState(editing?.paidByMembershipId ?? defaultPayerId);
   // The server cannot know the viewer's "today", so the date fills in on the client.
   const today = useSyncExternalStore(noSubscribe, localToday, () => "");
-  const [pickedDate, setPickedDate] = useState<string>();
+  const [pickedDate, setPickedDate] = useState<string | undefined>(editing?.date);
   const date = pickedDate ?? today;
-  const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set());
+  const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(
+    () => new Set(editing ? members.filter((m) => !editing.participantIds.includes(m.id)).map((m) => m.id) : []),
+  );
   const participants = members.filter((m) => !leftOut.has(m.id));
   const preview = buildSharePreview(amount, participants);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(false);
+  // AD-8: someone saved first. Both versions are shown and the user chooses.
+  const [conflict, setConflict] = useState<{ mine: VersionSummary; theirs: ExpenseRecord } | null>(null);
+  const [gone, setGone] = useState(false);
 
   // OKR-3: time from opening the form to a confirmed save.
   const openedAt = useRef<number | null>(null);
@@ -84,7 +106,7 @@ export function AddExpenseForm({
     openedAt.current = performance.now();
   }, []);
 
-  async function submit() {
+  async function submit(version = editing?.version) {
     setErrors({});
     setFormError(undefined);
     setToast(false);
@@ -108,22 +130,49 @@ export function AddExpenseForm({
     setSaving(true);
     try {
       // The wire carries the decimal string (AD-2); the server parses it again.
-      const response = await fetch(`/api/groups/${groupId}/expenses`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...body, description: parsed.data.description }),
-      });
+      const response = await fetch(
+        editing ? `/api/groups/${groupId}/expenses/${editing.id}` : `/api/groups/${groupId}/expenses`,
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...body, description: parsed.data.description, ...(editing ? { version } : {}) }),
+        },
+      );
       if (response.status >= 500) {
         setToast(true);
         setSaving(false);
         return;
       }
       if (response.ok) {
-        recordSince(openedAt.current);
+        if (!editing) recordSince(openedAt.current);
         router.push(`/groups/${groupId}`);
+        router.refresh();
         return;
       }
-      const { fields, message } = readError(await response.json().catch(() => undefined));
+      const failure: unknown = await response.json().catch(() => undefined);
+      if (editing) {
+        const outcome = readEditFailure(failure);
+        if (outcome.kind === "deleted" || (outcome.kind === "conflict" && outcome.current.deleted)) {
+          setGone(true);
+          setSaving(false);
+          return;
+        }
+        if (outcome.kind === "conflict") {
+          setConflict({
+            mine: {
+              description: parsed.data.description,
+              amountCents: parsed.data.amount,
+              date,
+              payerName: members.find((m) => m.id === paidByMembershipId)?.name ?? "",
+              participantNames: participants.map((m) => m.name),
+            },
+            theirs: outcome.current,
+          });
+          setSaving(false);
+          return;
+        }
+      }
+      const { fields, message } = readError(failure);
       setErrors(fields);
       setFormError(Object.keys(fields).length === 0 ? (message ?? "Could not save. Try again.") : undefined);
     } catch {
@@ -135,6 +184,47 @@ export function AddExpenseForm({
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submit();
+  }
+
+  if (editing && gone) {
+    return (
+      <section className="rounded-md bg-muted p-4" role="alert">
+        <p className="font-semibold">This expense was deleted</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Someone deleted it while you were editing. It stays in history.</p>
+        <Button className="mt-3" onClick={() => router.push(`/groups/${groupId}`)}>
+          Back to the group
+        </Button>
+      </section>
+    );
+  }
+
+  if (editing && conflict) {
+    const theirs = conflict.theirs;
+    return (
+      <ExpenseConflict
+        mine={versionSummary(conflict.mine, symbol)}
+        theirs={versionSummary(
+          {
+            description: theirs.description,
+            amountCents: toCents(theirs.amountCents),
+            date: theirs.date,
+            payerName: theirs.payerName,
+            participantNames: theirs.shares.map((share) => share.name),
+          },
+          symbol,
+        )}
+        theirVersion={theirs.version}
+        saving={saving}
+        onKeepTheirs={() => {
+          router.push(`/groups/${groupId}`);
+          router.refresh();
+        }}
+        onKeepMine={() => {
+          setConflict(null);
+          void submit(theirs.version);
+        }}
+      />
+    );
   }
 
   const describedBy = (name: FieldName) => (errors[name] ? `${name}-error` : undefined);
@@ -158,7 +248,7 @@ export function AddExpenseForm({
             aria-invalid={Boolean(errors.amount)}
             aria-describedby={describedBy("amount")}
             autoComplete="off"
-            autoFocus
+            autoFocus={!editing}
             className="money min-h-14 pl-10 text-[22px] font-bold"
           />
         </div>
@@ -265,7 +355,7 @@ export function AddExpenseForm({
         </p>
       ) : null}
       <Button type="submit" disabled={saving || participants.length === 0} className="w-full">
-        {saving ? "Saving…" : "Save expense"}
+        {saving ? "Saving…" : editing ? "Save changes" : "Save expense"}
       </Button>
       {toast ? (
         <Toast

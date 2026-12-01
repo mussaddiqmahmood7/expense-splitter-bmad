@@ -39,3 +39,15 @@ export const addExpenseSchema = z.object({
 export type AddExpenseBody = z.input<typeof addExpenseSchema>;
 /** What the service receives (amount in cents). */
 export type AddExpenseInput = z.output<typeof addExpenseSchema>;
+
+/** The version the client read (AD-8). */
+const versionSchema = z.number("Reload and try again").int().min(1);
+
+/** Edit body: the same fields as an add, plus the version being edited (AD-8, AD-10). */
+export const editExpenseSchema = addExpenseSchema.extend({ version: versionSchema });
+export type EditExpenseBody = z.input<typeof editExpenseSchema>;
+export type EditExpenseInput = z.output<typeof editExpenseSchema>;
+
+/** Delete body: only the version being deleted. */
+export const deleteExpenseSchema = z.object({ version: versionSchema });
+export type DeleteExpenseInput = z.output<typeof deleteExpenseSchema>;

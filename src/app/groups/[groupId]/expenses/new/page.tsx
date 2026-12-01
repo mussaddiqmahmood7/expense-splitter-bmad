@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/server/auth/current-user";
 import { AppError } from "@/server/errors";
 import { listMembers, listSplitOrder, type Member } from "@/server/groups/members";
 import { getGroupForMember, type GroupSummary } from "@/server/groups/service";
-import { AddExpenseForm } from "./add-expense-form";
+import { ExpenseForm } from "../expense-form";
 
 export default function NewExpensePage({ params }: PageProps<"/groups/[groupId]/expenses/new">) {
   return (
@@ -55,7 +55,7 @@ async function NewExpenseContent({ params }: { params: Promise<{ groupId: string
           ✕
         </Link>
       </header>
-      <AddExpenseForm
+      <ExpenseForm
         groupId={groupId}
         symbol={currencySymbol(group.currency)}
         members={ordered.map((m) => ({ id: m.id, name: m.name }))}
