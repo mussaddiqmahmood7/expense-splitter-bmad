@@ -1,8 +1,9 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { groups, memberships } from "@/server/db/schema";
-import { assertGroupZeroSum, insertActivity, requireMembership } from "@/server/write";
-import type { CreateGroupInput } from "./schema";
+import { expenses, groups, memberships } from "@/server/db/schema";
+import { AppError } from "@/server/errors";
+import { assertGroupZeroSum, insertActivity, requireMembership, withGroupWrite } from "@/server/write";
+import type { CreateGroupInput, UpdateGroupCurrencyInput } from "./schema";
 
 export type GroupSummary = {
   id: string;
@@ -50,5 +51,50 @@ export async function listMyGroups(actorId: string): Promise<GroupSummary[]> {
 export async function getGroupForMember(groupId: string, actorId: string): Promise<GroupSummary> {
   await requireMembership(groupId, actorId);
   const [group] = await db.select(groupColumns).from(groups).where(eq(groups.id, groupId));
+  return group;
+}
+
+/**
+ * Changes the group currency while the group has no expenses. From the first
+ * expense on (deleted or not) the currency is fixed: 409 CURRENCY_LOCKED (INV-7).
+ * The group row is locked so an expense being added at the same time is seen.
+ */
+export async function updateGroupCurrency(
+  groupId: string,
+  actorId: string,
+  input: UpdateGroupCurrencyInput,
+): Promise<GroupSummary> {
+  const { group } = await withGroupWrite(
+    {
+      groupId,
+      actorId,
+      activity: ({ group, from }: { group: GroupSummary; from: string }) => ({
+        type: "group.currency_changed",
+        subjectId: group.id,
+        payload: { from, to: group.currency },
+      }),
+    },
+    async (tx) => {
+      const [current] = await tx
+        .select({ currency: groups.currency })
+        .from(groups)
+        .where(eq(groups.id, groupId))
+        .for("update");
+      const [anyExpense] = await tx
+        .select({ id: expenses.id })
+        .from(expenses)
+        .where(eq(expenses.groupId, groupId))
+        .limit(1);
+      if (anyExpense) {
+        throw new AppError("CURRENCY_LOCKED", "The currency can't change once the group has an expense.");
+      }
+      const [group] = await tx
+        .update(groups)
+        .set({ currency: input.currency })
+        .where(eq(groups.id, groupId))
+        .returning(groupColumns);
+      return { group, from: current.currency };
+    },
+  );
   return group;
 }

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { ExpenseRow } from "@/components/expense-row";
 import { GroupAvatar } from "@/components/group-avatar";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
+import { currencySymbol } from "@/lib/currency";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { AppError } from "@/server/errors";
+import { listExpenses } from "@/server/expenses/service";
 import { listMembers } from "@/server/groups/members";
 import { getGroupForMember, type GroupSummary } from "@/server/groups/service";
 
@@ -40,7 +43,8 @@ async function GroupContent({ params }: { params: Promise<{ groupId: string }> }
     throw error;
   }
 
-  const memberCount = (await listMembers(groupId, user.id)).length;
+  const [members, expenses] = await Promise.all([listMembers(groupId, user.id), listExpenses(groupId, user.id)]);
+  const symbol = currencySymbol(group.currency);
 
   return (
     <>
@@ -52,15 +56,27 @@ async function GroupContent({ params }: { params: Promise<{ groupId: string }> }
         </span>
       </header>
       <Link href={`/groups/${groupId}/members`} className="text-[13px] font-medium text-primary">
-        Members ({memberCount})
+        Members ({members.length})
       </Link>
-      <section className="rounded-md bg-muted p-4">
-        <p className="font-semibold">No expenses yet</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Add the first one to start splitting.</p>
-      </section>
-      <Button disabled className="w-full">
-        Add expense
-      </Button>
+      {expenses.length === 0 ? (
+        <section className="rounded-md bg-muted p-4">
+          <p className="font-semibold">No expenses yet</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">Add the first one to start splitting.</p>
+        </section>
+      ) : (
+        <ul className="flex flex-col gap-2" aria-label="Expenses">
+          {expenses.map((expense) => (
+            <ExpenseRow key={expense.id} expense={expense} symbol={symbol} />
+          ))}
+        </ul>
+      )}
+      {/* The one floating primary action on the Group screen (EXPERIENCE.md). */}
+      <Link
+        href={`/groups/${groupId}/expenses/new`}
+        className={buttonClass("primary", "sticky bottom-4 mt-auto self-end px-5")}
+      >
+        + Add expense
+      </Link>
     </>
   );
 }

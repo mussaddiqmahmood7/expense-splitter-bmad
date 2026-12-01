@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const currencySchema = z
+  .string("Enter a 3-letter currency code")
+  .regex(/^[A-Z]{3}$/, "Use a 3-letter code such as EUR");
+
 /** Shared by the route handler and the form (AD-10). Unknown keys are stripped. */
 export const createGroupSchema = z.object({
   name: z
@@ -11,9 +15,12 @@ export const createGroupSchema = z.object({
   coverColor: z
     .string("Pick a cover colour")
     .regex(/^#[0-9a-fA-F]{6}$/, "Pick a cover colour"),
-  currency: z
-    .string("Enter a 3-letter currency code")
-    .regex(/^[A-Z]{3}$/, "Use a 3-letter code such as EUR"),
+  currency: currencySchema,
 });
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
+
+/** PATCH /api/groups/[groupId] accepts only the currency; other keys are stripped. */
+export const updateGroupCurrencySchema = z.object({ currency: currencySchema });
+
+export type UpdateGroupCurrencyInput = z.infer<typeof updateGroupCurrencySchema>;

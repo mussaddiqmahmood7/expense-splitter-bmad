@@ -1,11 +1,13 @@
 import { sql } from "drizzle-orm";
 import {
-
+  check,
+  date,
   index,
-
+  integer,
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -68,3 +70,51 @@ export const activityEntries = pgTable(
   (t) => [index("activity_group_idx").on(t.groupId, t.createdAt)],
 );
 
+/**
+ * One row per expense (AD-2: integer cents). `version` (AD-8) and `deleted_at`
+ * (AD-7) exist now so editing and soft delete need no migration later.
+ */
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: id(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id),
+    paidByMembershipId: uuid("paid_by_membership_id")
+      .notNull()
+      .references(() => memberships.id),
+    description: text("description").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    version: integer("version").notNull().default(1),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("expenses_group_idx").on(t.groupId, t.date),
+    check("expenses_amount_positive", sql`${t.amountCents} > 0`),
+    check("expenses_description_length", sql`char_length(${t.description}) between 1 and 80`),
+  ],
+);
+
+/** One row per participant (AD-3). The shares of an expense sum to its amount. */
+export const expenseShares = pgTable(
+  "expense_shares",
+  {
+    expenseId: uuid("expense_id")
+      .notNull()
+      .references(() => expenses.id),
+    membershipId: uuid("membership_id")
+      .notNull()
+      .references(() => memberships.id),
+    amountCents: integer("amount_cents").notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "expense_shares_pk", columns: [t.expenseId, t.membershipId] }),
+    check("expense_shares_amount_non_negative", sql`${t.amountCents} >= 0`),
+  ],
+);

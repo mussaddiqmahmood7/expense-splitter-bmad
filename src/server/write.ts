@@ -1,7 +1,9 @@
 import { and, eq } from "drizzle-orm";
+import { computeBalances } from "@/domain/balance";
+import { sumCents, toCents } from "@/domain/money";
 import { db, type Db } from "@/server/db/client";
-import { activityEntries, memberships } from "@/server/db/schema";
-import { notFound } from "@/server/errors";
+import { activityEntries, expenses, expenseShares, memberships } from "@/server/db/schema";
+import { AppError, notFound } from "@/server/errors";
 
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Executor = Db | Tx;
@@ -48,14 +50,45 @@ export async function insertActivity(
 }
 
 /**
- * Zero-sum check (AD-5, INV-1). Balances do not exist yet, so there is nothing
- * to sum and this passes. The expenses story fills it in: load the group's
- * balances inside `tx` and throw AppError("ZERO_SUM_VIOLATION", ...) if they
+ * Zero-sum check (AD-5, INV-1). Loads every expense and share of the group
+ * inside `tx`, computes balances (AD-4) and throws ZERO_SUM_VIOLATION if they
  * do not sum to 0, which rolls the transaction back.
  */
 export async function assertGroupZeroSum(tx: Tx, groupId: string): Promise<void> {
-  void tx;
-  void groupId;
+  const expenseRows = await tx
+    .select({
+      id: expenses.id,
+      paidByMembershipId: expenses.paidByMembershipId,
+      amountCents: expenses.amountCents,
+      deletedAt: expenses.deletedAt,
+    })
+    .from(expenses)
+    .where(eq(expenses.groupId, groupId));
+  if (expenseRows.length === 0) return;
+
+  const shareRows = await tx
+    .select({
+      expenseId: expenseShares.expenseId,
+      membershipId: expenseShares.membershipId,
+      amountCents: expenseShares.amountCents,
+    })
+    .from(expenseShares)
+    .innerJoin(expenses, eq(expenses.id, expenseShares.expenseId))
+    .where(eq(expenses.groupId, groupId));
+
+  const balances = computeBalances(
+    expenseRows.map((e) => ({
+      id: e.id,
+      paidByMembershipId: e.paidByMembershipId,
+      amountCents: toCents(e.amountCents),
+      deleted: e.deletedAt !== null,
+    })),
+    shareRows.map((s) => ({ ...s, amountCents: toCents(s.amountCents) })),
+  );
+  const total = sumCents(balances.values());
+  if (total !== 0) {
+    throw new AppError("ZERO_SUM_VIOLATION", "The group's balances would not add up, so nothing was saved.");
+  }
 }
 
 /**
