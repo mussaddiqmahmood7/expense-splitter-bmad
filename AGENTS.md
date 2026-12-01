@@ -8,7 +8,7 @@ A web app for splitting group expenses. Single Next.js repo (App Router, route h
 ## Policy
 
 - Use only Claude or Gemini models. Never set thinking effort above `high`; `xhigh`, `max` and `ultrathink` are not allowed. Use `medium` unless a story's routing block says otherwise.
-- Route each story by its `developer` and `reviewer` block. Tiers: quick = Claude Haiku 5.5, standard = Claude Sonnet 5.5, deep = Claude Opus 5.5. The reviewer must come from a different provider than the developer (default: Gemini 4 Hydrogen).
+- Route each story by its `developer` and `reviewer` block. Tiers: quick = Claude Haiku 5.5, standard = Claude Sonnet 5.5, deep = Claude Opus 5.5. Stories are built and reviewed by Claude subagents: the reviewer is a fresh-context Claude Opus 5.5 subagent, and QA (tests plus browser screenshots) is a separate Claude subagent. Gemini (Gemini 3.8 Flash) is used only for light work such as logs, captions and PR text, never for story review.
 - Size every story to at most one developer-day of work. Split anything bigger before building.
 - Work only on the approved story. Stop after each feature (epic) is complete and wait for the human before starting the next one.
 - When a review finds a problem, the developer agent fixes it and the reviewer re-checks. After 2 fix rounds without passing, stop and ask the human.
