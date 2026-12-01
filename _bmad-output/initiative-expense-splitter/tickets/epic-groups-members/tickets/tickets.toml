@@ -1,0 +1,40 @@
+next_id = 6
+
+[[entry]]
+id = 1
+type = "story"
+title = "The app runs locally against PostgreSQL with a green check"
+description = "A developer clones the repo, starts the database and app, and every check passes. A person approves the new dependencies first."
+verify = "From a clean clone: docker compose up -d, pnpm install, pnpm db:migrate, pnpm db:seed, pnpm dev shows the home page; lint, typecheck, test and build pass."
+covers = ["R1"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Sam creates a group and opens it"
+description = "Sam creates a group with name, emoji, cover colour and currency, sees it on the home list and opens its empty page."
+verify = "Create 'Team lunch' 🍜 EUR in the browser; it appears on / and its page shows the empty state; invalid input is refused."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+references = ["design — _bmad-output/initiative-expense-splitter/ux-system/DESIGN.md", "design — _bmad-output/initiative-expense-splitter/ux-system/EXPERIENCE.md#information-architecture", "design — _bmad-output/initiative-expense-splitter/ux-system/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-expense-splitter/ux-system/mockups/core-loop.html"]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Sam adds members and sees them listed with roles"
+description = "Sam adds Priya, Alex and Jo to the group and the members page lists everyone with owner or member roles; non-members cannot see the group."
+verify = "Add three seeded people; members page lists four with roles; a non-member user gets the no-access page and a 404 from the API."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+

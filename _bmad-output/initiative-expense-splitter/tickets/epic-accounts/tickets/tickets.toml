@@ -1,0 +1,13 @@
+next_id = 1
+
+[[entry]]
+id = 1
+type = "story"
+title = "A teammate joins from an invite link"
+description = "An owner shares an invite link; a person views the group and joins after signing up."
+verify = "Open link, view read-only, sign up, join; used or revoked links are refused."
+covers = []
+after = []
+hitl = false
+risk = "medium"
+refine = true

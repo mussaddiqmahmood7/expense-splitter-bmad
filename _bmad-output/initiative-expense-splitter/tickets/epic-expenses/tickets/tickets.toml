@@ -1,0 +1,37 @@
+next_id = 4
+
+[[entry]]
+id = 1
+type = "story"
+title = "Sam logs an expense split equally across the group"
+description = "Sam logs an amount, description, payer and date; it is split equally across all members to the cent and shows in the list with its working."
+verify = "Log 60.00 across 3 members: list shows 60.00 ÷ 3 = 20.00 each; 100.00 across 3 stores 33.34/33.33/33.33; property tests pass."
+covers = ["R1", "R4"]
+after = ["2.3"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Sam leaves people out and sees each share live"
+description = "Sam unticks participants and watches each share and the working line update while typing; future-dated expenses are flagged."
+verify = "Leave Jo out of 60.00: preview and saved shares are 20.00 for three; a date next week shows 'Planned'."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Members edit or delete an expense without losing history"
+description = "A member edits or deletes an expense; deleted ones stay visible as deleted and stale edits are refused with both versions shown."
+verify = "Edit amount, delete another: list shows the change and a struck-through 'Deleted' row; two tabs editing the same expense give a conflict, not an overwrite."
+covers = ["R3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true

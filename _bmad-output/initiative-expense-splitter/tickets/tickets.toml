@@ -1,0 +1,64 @@
+# Epics of initiative-expense-splitter, in build order (PRD Epic map, verbatim).
+next_id = 9
+
+[[epic]]
+id = 2
+slug = "epic-groups-members"
+title = "Groups & members"
+description = "An owner creates a group with its name, emoji, colour and currency, and adds members with roles."
+covers = ["R2"]
+
+[[epic]]
+id = 3
+slug = "epic-expenses"
+title = "Expenses"
+description = "A member logs an equal-split expense in under 10 seconds, and the shares add up to the amount to the cent."
+covers = ["R3"]
+after = [{ epic = 2, needs = "groups and memberships" }]
+
+[[epic]]
+id = 4
+slug = "epic-balances"
+title = "Balances"
+description = "Every member's balance traces to its expenses and payments, and the group sums to zero."
+covers = ["R4"]
+after = [{ epic = 3, needs = "expenses and their shares" }]
+
+[[epic]]
+id = 1
+slug = "epic-accounts"
+title = "Accounts"
+description = "A new person creates an account, signs in and lands on their dashboard."
+covers = ["R1"]
+
+[[epic]]
+id = 5
+slug = "epic-settle-up"
+title = "Settle up"
+description = "A five-member group settles with at most four payments and reaches all settled."
+covers = ["R5"]
+after = [{ epic = 4, needs = "balances" }, { epic = 1, needs = "real accounts" }]
+
+[[epic]]
+id = 6
+slug = "epic-activity-dashboard"
+title = "Activity & dashboard"
+description = "Every change appears in the group feed and the dashboard totals match group balances."
+covers = ["R6"]
+after = [{ epic = 5, needs = "settlement events" }]
+
+[[epic]]
+id = 7
+slug = "epic-organise-export"
+title = "Organise & export"
+description = "A member finds last month's taxi in two steps and exports the group to CSV."
+covers = ["R7"]
+after = [{ epic = 5, needs = "settlements to export" }]
+
+[[epic]]
+id = 8
+slug = "epic-reminders"
+title = "Reminders"
+description = "An opted-in member who has owed for 14+ days gets one private digest."
+covers = ["R8"]
+after = [{ epic = 1, needs = "email" }, { epic = 4, needs = "balances" }]

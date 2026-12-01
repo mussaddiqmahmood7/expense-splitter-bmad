@@ -1,0 +1,37 @@
+next_id = 3
+
+[[entry]]
+id = 1
+type = "story"
+title = "Each member sees their balance and who owes whom"
+description = "The group shows the viewer's balance in words and colour, and the Balances tab lists every member's balance summing to zero."
+verify = "Seeded group: Sam sees 'You are owed €40.00', Priya 'You owe €20.00'; Balances tab sums to 0.00; property tests pass."
+covers = ["R1"]
+after = ["3.3"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Priya sees why her balance is what it is"
+description = "Tapping the balance opens a sheet listing every share and payment behind it, each with its working, adding up to the balance."
+verify = "Priya's sheet lists each expense share with its working and the total equals her balance; deleted expenses are shown as not counted."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Owners archive groups and remove settled members"
+description = "An owner archives a group or removes a member; anyone with a non-zero balance is blocked with the amount shown."
+verify = "Remove a settled member succeeds; removing one who owes 12.40 is blocked with 'Settle €12.40 first'."
+covers = ["R3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
