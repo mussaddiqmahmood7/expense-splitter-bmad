@@ -62,17 +62,18 @@ export async function assertGroupZeroSum(tx: Tx, groupId: string): Promise<void>
  * The one guarded write path for existing groups (AD-5): in a single
  * transaction check membership, run `fn`, log the activity, check zero-sum.
  * Creating a group has no prior membership, so it has its own path in
- * groups/service.ts; this guard is never relaxed.
+ * groups/service.ts; this guard is never relaxed. `activity` may be a function
+ * of the result when the entry needs ids created by `fn`.
  */
 export async function withGroupWrite<T>(
-  opts: { groupId: string; actorId: string; activity: ActivityInput },
+  opts: { groupId: string; actorId: string; activity: ActivityInput | ((result: T) => ActivityInput) },
   fn: (tx: Tx) => Promise<T>,
 ): Promise<T> {
   const { groupId, actorId, activity } = opts;
   return db.transaction(async (tx) => {
     await requireMembership(groupId, actorId, tx);
     const result = await fn(tx);
-    await insertActivity(tx, groupId, actorId, activity);
+    await insertActivity(tx, groupId, actorId, typeof activity === "function" ? activity(result) : activity);
     await assertGroupZeroSum(tx, groupId);
     return result;
   });

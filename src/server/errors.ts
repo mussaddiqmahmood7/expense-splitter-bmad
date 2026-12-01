@@ -3,7 +3,9 @@ import { ZodError } from "zod";
 /** Error codes and their HTTP status (AD-11). */
 const STATUS = {
   VALIDATION_FAILED: 400,
+  FORBIDDEN: 403,
   NOT_FOUND: 404,
+  ALREADY_MEMBER: 409,
   VERSION_CONFLICT: 409,
   BALANCE_NOT_ZERO: 409,
   ZERO_SUM_VIOLATION: 500,
@@ -25,6 +27,10 @@ export class AppError extends Error {
     this.code = code;
     this.fields = fields;
   }
+}
+
+export function forbidden(message = "You don't have permission to do that."): AppError {
+  return new AppError("FORBIDDEN", message);
 }
 
 export function notFound(message = "Not found."): AppError {

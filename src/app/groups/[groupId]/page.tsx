@@ -5,6 +5,7 @@ import { GroupAvatar } from "@/components/group-avatar";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { AppError } from "@/server/errors";
+import { listMembers } from "@/server/groups/members";
 import { getGroupForMember, type GroupSummary } from "@/server/groups/service";
 
 export default function GroupPage({ params }: PageProps<"/groups/[groupId]">) {
@@ -39,6 +40,8 @@ async function GroupContent({ params }: { params: Promise<{ groupId: string }> }
     throw error;
   }
 
+  const memberCount = (await listMembers(groupId, user.id)).length;
+
   return (
     <>
       <header className="flex items-center gap-3">
@@ -48,6 +51,9 @@ async function GroupContent({ params }: { params: Promise<{ groupId: string }> }
           {group.currency}
         </span>
       </header>
+      <Link href={`/groups/${groupId}/members`} className="text-[13px] font-medium text-primary">
+        Members ({memberCount})
+      </Link>
       <section className="rounded-md bg-muted p-4">
         <p className="font-semibold">No expenses yet</p>
         <p className="mt-1 text-[13px] text-muted-foreground">Add the first one to start splitting.</p>
