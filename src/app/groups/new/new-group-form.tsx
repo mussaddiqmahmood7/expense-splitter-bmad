@@ -6,6 +6,8 @@ import { GroupAvatar } from "@/components/group-avatar";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Toast } from "@/components/ui/toast";
+import { createGroupSchema } from "@/server/groups/schema";
 
 const SWATCHES = ["#99f6e4", "#bfdbfe", "#fde68a", "#fecaca", "#ddd6fe", "#d9f99d"] as const;
 
@@ -39,18 +41,36 @@ export function NewGroupForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
+  async function submit() {
     setErrors({});
     setFormError(undefined);
+    setToast(false);
+    const parsed = createGroupSchema.safeParse({ name, emoji, coverColor, currency });
+    if (!parsed.success) {
+      const fields: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0];
+        if ((key === "name" || key === "emoji" || key === "coverColor" || key === "currency") && !fields[key]) {
+          fields[key] = issue.message;
+        }
+      }
+      setErrors(fields);
+      return;
+    }
+    setSaving(true);
     try {
       const response = await fetch("/api/groups", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, emoji, coverColor, currency }),
+        body: JSON.stringify(parsed.data),
       });
+      if (response.status >= 500) {
+        setToast(true);
+        setSaving(false);
+        return;
+      }
       const body: unknown = await response.json().catch(() => undefined);
       if (response.ok && isRecord(body) && isRecord(body.group) && typeof body.group.id === "string") {
         router.push(`/groups/${body.group.id}`);
@@ -60,9 +80,14 @@ export function NewGroupForm() {
       setErrors(fields);
       setFormError(Object.keys(fields).length === 0 ? (message ?? "Could not save. Try again.") : undefined);
     } catch {
-      setFormError("Could not reach the server. Check your connection and try again.");
+      setToast(true);
     }
     setSaving(false);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submit();
   }
 
   return (
@@ -129,6 +154,13 @@ export function NewGroupForm() {
       <Button type="submit" disabled={saving} className="w-full">
         {saving ? "Saving…" : "Create group"}
       </Button>
+      {toast ? (
+        <Toast
+          message="Could not reach the server. Your input is kept."
+          onRetry={() => void submit()}
+          onDismiss={() => setToast(false)}
+        />
+      ) : null}
     </form>
   );
 }

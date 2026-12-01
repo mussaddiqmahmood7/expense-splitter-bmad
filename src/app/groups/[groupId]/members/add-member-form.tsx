@@ -5,6 +5,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Toast } from "@/components/ui/toast";
+import { addMemberSchema } from "@/server/groups/members-schema";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -24,29 +26,42 @@ export function AddMemberForm({ groupId }: { groupId: string }) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
+  async function submit() {
     setError(undefined);
+    setToast(false);
+    const parsed = addMemberSchema.safeParse({ email });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Enter a valid email address");
+      return;
+    }
+    setSaving(true);
     try {
       const response = await fetch(`/api/groups/${groupId}/members`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(parsed.data),
       });
       if (response.ok) {
         setEmail("");
         router.refresh();
+      } else if (response.status >= 500) {
+        setToast(true);
       } else {
         const body: unknown = await response.json().catch(() => undefined);
         const { email: fieldError, message } = readError(body);
         setError(fieldError ?? message ?? "Could not add that person. Try again.");
       }
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
+      setToast(true);
     }
     setSaving(false);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submit();
   }
 
   return (
@@ -66,6 +81,13 @@ export function AddMemberForm({ groupId }: { groupId: string }) {
       <Button type="submit" disabled={saving} className="w-full">
         {saving ? "Saving…" : "Add member"}
       </Button>
+      {toast ? (
+        <Toast
+          message="Could not reach the server. Your input is kept."
+          onRetry={() => void submit()}
+          onDismiss={() => setToast(false)}
+        />
+      ) : null}
     </form>
   );
 }

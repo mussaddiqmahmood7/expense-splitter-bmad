@@ -15,6 +15,11 @@ async function code(promise: Promise<unknown>): Promise<unknown> {
   return error instanceof Error && "code" in error ? error.code : error;
 }
 
+async function addedCount(groupId: string): Promise<number> {
+  const rows = await db.select().from(activityEntries).where(eq(activityEntries.groupId, groupId));
+  return rows.filter((a) => a.type === "member.added").length;
+}
+
 describe("members service", () => {
   beforeAll(async () => {
     await seed();
@@ -52,15 +57,19 @@ describe("members service", () => {
   it("a non-owner member cannot add (FORBIDDEN) and nothing changes", async () => {
     const g = await createGroup(sam.id, group);
     await addMember(g.id, sam.id, { email: priya.email });
+    const before = await addedCount(g.id);
     expect(await code(addMember(g.id, priya.id, { email: alex.email }))).toBe("FORBIDDEN");
+    expect(await addedCount(g.id)).toBe(before);
     expect(await listMembers(g.id, sam.id)).toHaveLength(2);
   });
 
   it("adding an existing member is ALREADY_MEMBER with the person's name", async () => {
     const g = await createGroup(sam.id, group);
     await addMember(g.id, sam.id, { email: priya.email });
+    const before = await addedCount(g.id);
     const error = await addMember(g.id, sam.id, { email: priya.email }).catch((e: unknown) => e);
     expect(error).toMatchObject({ code: "ALREADY_MEMBER", message: "Priya is already in this group" });
+    expect(await addedCount(g.id)).toBe(before);
     expect(await listMembers(g.id, sam.id)).toHaveLength(2);
   });
 
