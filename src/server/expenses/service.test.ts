@@ -31,8 +31,17 @@ async function teamLunch() {
   return { groupId: group.id, sam: byName("Sam"), priya: byName("Priya"), alex: byName("Alex") };
 }
 
-function input(body: Partial<AddExpenseBody> & { paidByMembershipId: string }) {
-  return addExpenseSchema.parse({ amount: "60.00", description: "Lunch", date: "2026-12-01", ...body });
+type Lunch = Awaited<ReturnType<typeof teamLunch>>;
+
+/** Everyone in `t` takes part unless the patch says otherwise. */
+function input(t: Lunch, body: Partial<AddExpenseBody> & { paidByMembershipId: string }) {
+  return addExpenseSchema.parse({
+    amount: "60.00",
+    description: "Lunch",
+    date: "2026-12-01",
+    participantMembershipIds: [t.sam, t.priya, t.alex],
+    ...body,
+  });
 }
 
 async function sharesOf(expenseId: string) {
@@ -53,7 +62,7 @@ describe("expenses service", () => {
 
   it("60.00 between 3: three 2000-cent shares and an expense.created activity", async () => {
     const t = await teamLunch();
-    const { id } = await addExpense(t.groupId, sam.id, input({ paidByMembershipId: t.sam }));
+    const { id } = await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: t.sam }));
 
     const shares = await sharesOf(id);
     expect(shares).toHaveLength(3);
@@ -87,7 +96,7 @@ describe("expenses service", () => {
     const t = await teamLunch();
     const runs: [string, number][][] = [];
     for (let i = 0; i < 3; i++) {
-      const { id } = await addExpense(t.groupId, priya.id, input({ amount: "100.00", paidByMembershipId: t.priya }));
+      const { id } = await addExpense(t.groupId, priya.id, input(t, { amount: "100.00", paidByMembershipId: t.priya }));
       const byMember = new Map((await sharesOf(id)).map((s) => [s.membershipId, s.amountCents]));
       runs.push([
         [t.sam, byMember.get(t.sam) ?? -1],
@@ -115,7 +124,7 @@ describe("expenses service", () => {
     for (const row of rows) await db.update(memberships).set({ createdAt: tied }).where(eq(memberships.id, row.id));
     const earliestById = [...rows.map((r) => r.id)].sort()[0];
 
-    const { id } = await addExpense(t.groupId, sam.id, input({ amount: "0.01", paidByMembershipId: t.sam }));
+    const { id } = await addExpense(t.groupId, sam.id, input(t, { amount: "0.01", paidByMembershipId: t.sam }));
     const shares = await sharesOf(id);
     expect(shares.find((s) => s.amountCents === 1)?.membershipId).toBe(earliestById);
     expect(shares.filter((s) => s.amountCents === 0)).toHaveLength(2);
@@ -124,14 +133,14 @@ describe("expenses service", () => {
   it("the payer must be a member of this group", async () => {
     const t = await teamLunch();
     const other = await teamLunch();
-    const error = await addExpense(t.groupId, sam.id, input({ paidByMembershipId: other.sam })).catch((e: unknown) => e);
+    const error = await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: other.sam })).catch((e: unknown) => e);
     expect(error).toMatchObject({ code: "VALIDATION_FAILED", fields: { paidByMembershipId: "Choose someone in this group" } });
     expect(await expenseCount(t.groupId)).toBe(0);
   });
 
   it("non-members get NOT_FOUND on add and list (INV-2)", async () => {
     const t = await teamLunch();
-    expect(await code(addExpense(t.groupId, jo.id, input({ paidByMembershipId: t.sam })))).toBe("NOT_FOUND");
+    expect(await code(addExpense(t.groupId, jo.id, input(t, { paidByMembershipId: t.sam })))).toBe("NOT_FOUND");
     expect(await code(listExpenses(t.groupId, jo.id))).toBe("NOT_FOUND");
     expect(await expenseCount(t.groupId)).toBe(0);
   });
@@ -139,7 +148,7 @@ describe("expenses service", () => {
   it("currency changes before the first expense and is locked after it (INV-7)", async () => {
     const t = await teamLunch();
     await expect(updateGroupCurrency(t.groupId, sam.id, { currency: "GBP" })).resolves.toMatchObject({ currency: "GBP" });
-    await addExpense(t.groupId, sam.id, input({ paidByMembershipId: t.sam }));
+    await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: t.sam }));
     for (const actor of [sam.id, priya.id]) {
       expect(await code(updateGroupCurrency(t.groupId, actor, { currency: "USD" }))).toBe("CURRENCY_LOCKED");
     }
@@ -181,7 +190,7 @@ describe("expenses service", () => {
     const t = await teamLunch();
     const base = { groupId: t.groupId, paidByMembershipId: t.sam, description: "x", date: "2026-12-01", createdBy: sam.id };
     await expect(db.insert(expenses).values({ ...base, amountCents: 0 })).rejects.toThrow();
-    const { id } = await addExpense(t.groupId, sam.id, input({ paidByMembershipId: t.sam }));
+    const { id } = await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: t.sam }));
     await expect(
       db.update(expenseShares).set({ amountCents: toCents(-1) }).where(eq(expenseShares.expenseId, id)),
     ).rejects.toThrow();
@@ -189,13 +198,87 @@ describe("expenses service", () => {
 
   it("lists newest date first", async () => {
     const t = await teamLunch();
-    await addExpense(t.groupId, sam.id, input({ description: "Older", date: "2026-11-01", paidByMembershipId: t.sam }));
-    await addExpense(t.groupId, sam.id, input({ description: "Newer", date: "2026-11-30", paidByMembershipId: t.alex }));
+    await addExpense(t.groupId, sam.id, input(t, { description: "Older", date: "2026-11-01", paidByMembershipId: t.sam }));
+    await addExpense(t.groupId, sam.id, input(t, { description: "Newer", date: "2026-11-30", paidByMembershipId: t.alex }));
     const listed = await listExpenses(t.groupId, alex.id);
     expect(listed.map((e) => [e.description, e.payerName])).toEqual([
       ["Newer", "Alex"],
       ["Older", "Sam"],
     ]);
+  });
+});
+
+describe("leaving people out (story 3.2)", () => {
+  async function fourMembers() {
+    const t = await teamLunch();
+    await addMember(t.groupId, sam.id, { email: jo.email });
+    const members = await listMembers(t.groupId, sam.id);
+    const joId = members.find((m) => m.name === "Jo")?.id ?? "";
+    return { ...t, jo: joId };
+  }
+
+  it("60.00 with Jo left out of four: three shares of 2000, none for Jo, the row says Jo left out", async () => {
+    const t = await fourMembers();
+    const { id } = await addExpense(
+      t.groupId,
+      sam.id,
+      input(t, { paidByMembershipId: t.sam, participantMembershipIds: [t.sam, t.priya, t.alex] }),
+    );
+    const shares = await sharesOf(id);
+    expect(shares.map((s) => s.amountCents)).toEqual([2000, 2000, 2000]);
+    expect(shares.some((s) => s.membershipId === t.jo)).toBe(false);
+    const [listed] = await listExpenses(t.groupId, sam.id);
+    expect(listed.leftOut).toEqual(["Jo"]);
+    expect(listed.participantCount).toBe(3);
+  });
+
+  it("a member who joined after the expense is not reported as left out", async () => {
+    const t = await teamLunch();
+    await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: t.sam }));
+    await addMember(t.groupId, sam.id, { email: jo.email });
+    const [listed] = await listExpenses(t.groupId, sam.id);
+    expect(listed.leftOut).toEqual([]);
+  });
+
+  it("participants from another group are refused and nothing is saved", async () => {
+    const t = await teamLunch();
+    const other = await teamLunch();
+    const error = await addExpense(
+      t.groupId,
+      sam.id,
+      input(t, { paidByMembershipId: t.sam, participantMembershipIds: [t.sam, other.priya] }),
+    ).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: "VALIDATION_FAILED", fields: { participantMembershipIds: expect.any(String) } });
+    expect(await expenseCount(t.groupId)).toBe(0);
+  });
+
+  it("an empty participant list is refused with Pick at least one person", () => {
+    const result = addExpenseSchema.safeParse({
+      amount: "60.00",
+      description: "Lunch",
+      date: "2026-12-01",
+      paidByMembershipId: "00000000-0000-4000-8000-0000000000aa",
+      participantMembershipIds: [],
+    });
+    expect(result.error?.issues[0]).toMatchObject({ path: ["participantMembershipIds"], message: "Pick at least one person" });
+  });
+
+  it("the server orders participants itself: a reversed client list still gives the extra cent to the earliest", async () => {
+    const t = await teamLunch();
+    const { id } = await addExpense(
+      t.groupId,
+      sam.id,
+      input(t, { amount: "100.00", paidByMembershipId: t.sam, participantMembershipIds: [t.alex, t.priya, t.sam] }),
+    );
+    const byMember = new Map((await sharesOf(id)).map((s) => [s.membershipId, s.amountCents]));
+    expect([byMember.get(t.sam), byMember.get(t.priya), byMember.get(t.alex)]).toEqual([3334, 3333, 3333]);
+  });
+
+  it("a future-dated expense saves", async () => {
+    const t = await teamLunch();
+    const { id } = await addExpense(t.groupId, sam.id, input(t, { paidByMembershipId: t.sam, date: "2099-01-01" }));
+    const [listed] = await listExpenses(t.groupId, sam.id);
+    expect(listed).toMatchObject({ id, date: "2099-01-01" });
   });
 });
 
@@ -205,6 +288,7 @@ describe("addExpenseSchema", () => {
     description: "Lunch",
     paidByMembershipId: "00000000-0000-4000-8000-0000000000aa",
     date: "2026-12-01",
+    participantMembershipIds: ["00000000-0000-4000-8000-0000000000aa"],
   };
 
   it("parses the amount into cents, trims the description and strips unknown keys", () => {
@@ -221,6 +305,9 @@ describe("addExpenseSchema", () => {
   });
 
   it.each([
+    ["no participants", { participantMembershipIds: [] }, "participantMembershipIds"],
+    ["duplicate participants", { participantMembershipIds: [valid.paidByMembershipId, valid.paidByMembershipId] }, "participantMembershipIds"],
+    ["non-uuid participant", { participantMembershipIds: ["jo"] }, "participantMembershipIds.0"],
     ["empty description", { description: "  " }, "description"],
     ["81-char description", { description: "a".repeat(81) }, "description"],
     ["bad payer", { paidByMembershipId: "sam" }, "paidByMembershipId"],
@@ -229,6 +316,6 @@ describe("addExpenseSchema", () => {
   ])("rejects %s", (_label, patch, field) => {
     const result = addExpenseSchema.safeParse({ ...valid, ...patch });
     expect(result.success).toBe(false);
-    expect(result.error?.issues.some((i) => i.path[0] === field)).toBe(true);
+    expect(result.error?.issues.some((i) => i.path.join(".") === field)).toBe(true);
   });
 });

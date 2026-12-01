@@ -31,13 +31,16 @@ async function as<T>(userId: string, run: () => Promise<T>): Promise<T> {
 describe("/api/groups/[groupId]/expenses and PATCH /api/groups/[groupId]", () => {
   let groupId: string;
   let samMembership: string;
+  let everyone: string[];
 
   beforeAll(async () => {
     await seed();
     groupId = (await createGroup(sam.id, { name: "Route expenses", emoji: "🍜", coverColor: "#99f6e4", currency: "EUR" })).id;
     await addMember(groupId, sam.id, { email: priya.email });
     await addMember(groupId, sam.id, { email: alex.email });
-    samMembership = (await listMembers(groupId, sam.id)).find((m) => m.userId === sam.id)?.id ?? "";
+    const members = await listMembers(groupId, sam.id);
+    samMembership = members.find((m) => m.userId === sam.id)?.id ?? "";
+    everyone = members.map((m) => m.id);
   });
 
   const body = (patch: Record<string, unknown> = {}) => ({
@@ -45,6 +48,7 @@ describe("/api/groups/[groupId]/expenses and PATCH /api/groups/[groupId]", () =>
     description: "Lunch",
     paidByMembershipId: samMembership,
     date: "2026-12-01",
+    participantMembershipIds: everyone,
     ...patch,
   });
 
@@ -63,6 +67,22 @@ describe("/api/groups/[groupId]/expenses and PATCH /api/groups/[groupId]", () =>
       error: { code: "VALIDATION_FAILED", fields: { amount: "Enter an amount above 0.00" } },
     });
     expect(await db.select().from(expenses).where(eq(expenses.groupId, groupId))).toHaveLength(0);
+  });
+
+  it("POST 400 with Pick at least one person for an empty participant list", async () => {
+    const response = await as(sam.id, () => POST(request("POST", body({ participantMembershipIds: [] })), ctx(groupId)));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      error: { code: "VALIDATION_FAILED", fields: { participantMembershipIds: "Pick at least one person" } },
+    });
+  });
+
+  it("POST 400 for a participant outside the group", async () => {
+    const response = await as(sam.id, () =>
+      POST(request("POST", body({ participantMembershipIds: ["00000000-0000-4000-8000-0000000000aa"] })), ctx(groupId)),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { fields: { participantMembershipIds: expect.any(String) } } });
   });
 
   it("POST 400 for a body that is not JSON", async () => {

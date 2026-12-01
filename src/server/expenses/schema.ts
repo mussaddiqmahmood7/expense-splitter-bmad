@@ -2,6 +2,7 @@ import { z } from "zod";
 import { InvalidAmountError, parseAmount } from "@/domain/money";
 
 export const AMOUNT_MESSAGE = "Enter an amount above 0.00";
+export const PARTICIPANTS_MESSAGE = "Pick at least one person";
 
 /**
  * Shared by the route handler and the add-expense form (AD-10). The amount
@@ -28,6 +29,10 @@ export const addExpenseSchema = z.object({
     .max(80, "Use 80 characters or fewer"),
   paidByMembershipId: z.uuid("Choose who paid"),
   date: z.iso.date("Enter a date"),
+  participantMembershipIds: z
+    .array(z.uuid("Choose people in this group"), "Pick at least one person")
+    .min(1, PARTICIPANTS_MESSAGE)
+    .refine((ids) => new Set(ids).size === ids.length, "Each person can be picked only once"),
 });
 
 /** What the client sends (amount as a decimal string). */

@@ -17,6 +17,8 @@ export type Expense = {
   payerName: string;
   deleted: boolean;
   participantCount: number;
+  /** Names of members who were in the group when this was logged but have no share. */
+  leftOut: string[];
   /** In split order: membership createdAt, then id (AD-2). */
   shares: ExpenseShare[];
 };
@@ -25,7 +27,8 @@ export type Expense = {
 const splitOrder = [asc(memberships.createdAt), asc(memberships.id)];
 
 /**
- * Logs an expense split equally across every current member (story 3.1).
+ * Logs an expense split equally across the chosen participants (stories 3.1, 3.2).
+ * The server orders them itself (AD-2); the client's order is never trusted.
  * Runs in `withGroupWrite`, so the expense, its share rows (AD-3) and the
  * `expense.created` activity commit together and only if the group still
  * sums to zero (AD-5).
@@ -46,17 +49,24 @@ export async function addExpense(groupId: string, actorId: string, input: AddExp
       // expense and then sees it (INV-7).
       await tx.select({ id: groups.id }).from(groups).where(eq(groups.id, groupId)).for("share");
 
-      const participants = await tx
+      const members = await tx
         .select({ id: memberships.id })
         .from(memberships)
         .where(eq(memberships.groupId, groupId))
         .orderBy(...splitOrder);
-      const participantIds = participants.map((p) => p.id);
-      if (!participantIds.includes(input.paidByMembershipId)) {
+      const memberIds = members.map((m) => m.id);
+      if (!memberIds.includes(input.paidByMembershipId)) {
         throw new AppError("VALIDATION_FAILED", "Check the highlighted fields and try again.", {
           paidByMembershipId: "Choose someone in this group",
         });
       }
+      const picked = new Set(input.participantMembershipIds);
+      if (input.participantMembershipIds.some((id) => !memberIds.includes(id))) {
+        throw new AppError("VALIDATION_FAILED", "Check the highlighted fields and try again.", {
+          participantMembershipIds: "Choose people in this group",
+        });
+      }
+      const participantIds = memberIds.filter((id) => picked.has(id));
 
       const [expense] = await tx
         .insert(expenses)
@@ -93,6 +103,7 @@ export async function listExpenses(groupId: string, actorId: string): Promise<Ex
       paidByMembershipId: expenses.paidByMembershipId,
       payerName: users.name,
       deletedAt: expenses.deletedAt,
+      createdAt: expenses.createdAt,
     })
     .from(expenses)
     .innerJoin(memberships, eq(memberships.id, expenses.paidByMembershipId))
@@ -114,6 +125,13 @@ export async function listExpenses(groupId: string, actorId: string): Promise<Ex
     .where(inArray(expenseShares.expenseId, rows.map((r) => r.id)))
     .orderBy(...splitOrder);
 
+  const everyone = await db
+    .select({ id: memberships.id, name: users.name, joinedAt: memberships.createdAt })
+    .from(memberships)
+    .innerJoin(users, eq(users.id, memberships.userId))
+    .where(eq(memberships.groupId, groupId))
+    .orderBy(...splitOrder);
+
   const sharesByExpense = new Map<string, ExpenseShare[]>();
   for (const { expenseId, membershipId, name, amountCents } of shareRows) {
     const list = sharesByExpense.get(expenseId) ?? [];
@@ -121,9 +139,13 @@ export async function listExpenses(groupId: string, actorId: string): Promise<Ex
     sharesByExpense.set(expenseId, list);
   }
 
-  return rows.map(({ deletedAt, amountCents, ...row }) => {
+  return rows.map(({ deletedAt, amountCents, createdAt, ...row }) => {
     const shares = sharesByExpense.get(row.id) ?? [];
+    const withShare = new Set(shares.map((s) => s.membershipId));
+    // Only people already in the group when it was logged can have been left out.
+    const leftOut = everyone.filter((m) => m.joinedAt <= createdAt && !withShare.has(m.id)).map((m) => m.name);
     return {
+      leftOut,
       ...row,
       amountCents: toCents(amountCents),
       deleted: deletedAt !== null,

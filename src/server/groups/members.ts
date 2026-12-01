@@ -63,3 +63,14 @@ export async function addMember(groupId: string, actorId: string, input: AddMemb
     },
   );
 }
+
+/** Member ids in split order (createdAt, then id), the order the server hands out remainder cents (AD-2). Guarded by AD-6. */
+export async function listSplitOrder(groupId: string, actorId: string): Promise<string[]> {
+  await requireMembership(groupId, actorId);
+  const rows = await db
+    .select({ id: memberships.id })
+    .from(memberships)
+    .where(eq(memberships.groupId, groupId))
+    .orderBy(asc(memberships.createdAt), asc(memberships.id));
+  return rows.map((r) => r.id);
+}

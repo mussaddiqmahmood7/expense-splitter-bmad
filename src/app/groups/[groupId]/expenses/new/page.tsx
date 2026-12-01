@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { currencySymbol } from "@/lib/currency";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { AppError } from "@/server/errors";
-import { listMembers, type Member } from "@/server/groups/members";
+import { listMembers, listSplitOrder, type Member } from "@/server/groups/members";
 import { getGroupForMember, type GroupSummary } from "@/server/groups/service";
 import { AddExpenseForm } from "./add-expense-form";
 
@@ -25,9 +25,11 @@ async function NewExpenseContent({ params }: { params: Promise<{ groupId: string
 
   let group: GroupSummary;
   let members: Member[];
+  let order: string[];
   try {
     group = await getGroupForMember(groupId, user.id);
     members = await listMembers(groupId, user.id);
+    order = await listSplitOrder(groupId, user.id);
   } catch (error) {
     if (error instanceof AppError && error.code === "NOT_FOUND") {
       return (
@@ -38,6 +40,7 @@ async function NewExpenseContent({ params }: { params: Promise<{ groupId: string
     }
     throw error;
   }
+  const ordered = order.flatMap((id) => members.filter((m) => m.id === id));
   const me = members.find((m) => m.userId === user.id);
 
   return (
@@ -55,7 +58,7 @@ async function NewExpenseContent({ params }: { params: Promise<{ groupId: string
       <AddExpenseForm
         groupId={groupId}
         symbol={currencySymbol(group.currency)}
-        members={members.map((m) => ({ id: m.id, name: m.name }))}
+        members={ordered.map((m) => ({ id: m.id, name: m.name }))}
         defaultPayerId={me?.id ?? members[0]?.id ?? ""}
       />
     </>
