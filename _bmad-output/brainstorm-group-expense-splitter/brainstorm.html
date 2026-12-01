@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The Fair Share Receipt: a brainstorm keepsake</title>
+<style>
+:root{
+  --desk:#e9e2d3; --paper:#fffdf6; --paper2:#f6f0df; --ink:#23201a; --mute:#6b6354;
+  --line:#c9bfa6; --red:#c2312d; --green:#1f7a4d; --blue:#2a5fa8; --gold:#b9822a; --hl:#fff1b8;
+  --shadow:0 10px 30px rgba(60,45,20,.18);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--desk:#14120f; --paper:#26231d; --paper2:#2f2b23; --ink:#f3ecd9; --mute:#b4aa93;
+  --line:#4b4535; --red:#ff7b72; --green:#5fd49a; --blue:#7fb2f5; --gold:#e8b45a; --hl:#4a3f14;
+  --shadow:0 10px 30px rgba(0,0,0,.55);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--mono);font-size:clamp(18px,1.35vw + 10px,26px);line-height:1.45;
+  background-image:radial-gradient(var(--line) 1px,transparent 1.4px);background-size:28px 28px}
+main{max-width:1280px;margin:0 auto;padding:0 20px 80px}
+section{margin:72px 0}
+h1,h2,h3{font-family:var(--serif);line-height:1.1;margin:0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:28px;border-bottom:3px double var(--ink);padding-bottom:12px}
+.sec-head h2{font-size:clamp(2rem,4.2vw,3.4rem)}
+.sec-head .no{font-size:.8em;color:var(--mute);letter-spacing:.15em;text-transform:uppercase}
+.sec-head p{flex-basis:100%;margin:4px 0 0;color:var(--mute)}
+.paper{background:var(--paper);box-shadow:var(--shadow);position:relative}
+.torn{padding-bottom:26px}
+.torn::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:14px;
+  background:linear-gradient(-45deg,transparent 8px,var(--paper) 0) 0 0/16px 14px,linear-gradient(45deg,transparent 8px,var(--paper) 0) 0 0/16px 14px;
+  transform:rotate(180deg);filter:drop-shadow(0 -3px 2px rgba(0,0,0,.08))}
+.dash{border:0;border-top:2px dashed var(--line);margin:18px 0}
+.stamp{display:inline-block;border:4px solid currentColor;border-radius:8px;padding:2px 12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-6deg);font-family:var(--mono);opacity:.9}
+.stamp.red{color:var(--red)} .stamp.green{color:var(--green)} .stamp.blue{color:var(--blue)} .stamp.gold{color:var(--gold)}
+.grid{display:grid;gap:22px}
+.reveal{opacity:1;transform:none;transition:opacity .6s,transform .6s}
+.js .reveal{opacity:0;transform:translateY(18px)} .js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{transition:none}.js .reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* hero */
+.hero{margin-top:48px;max-width:760px;margin-inline:auto;padding:36px clamp(20px,4vw,48px) 44px;text-align:center}
+.hero .tiny{color:var(--mute);letter-spacing:.3em;text-transform:uppercase;font-size:.7em}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);margin:12px 0 4px}
+.hero h1 em{color:var(--red);font-style:italic}
+.hero .sub{color:var(--mute);margin:0 auto;max-width:34ch}
+.lines{list-style:none;margin:0;padding:0;text-align:left}
+.lines li{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.lines li .dots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.lines li b{font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:1.5em;border-top:3px double var(--ink);padding-top:10px;margin-top:6px}
+.big{font-family:var(--serif);font-size:clamp(4rem,12vw,8rem);line-height:.9;color:var(--red);margin:10px 0 0}
+.bigl{color:var(--mute);letter-spacing:.2em;text-transform:uppercase;font-size:.75em}
+.barcode{height:56px;margin-top:22px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 11px,var(--ink) 11px 14px,transparent 14px 17px)}
+
+/* JTBD tickets */
+.jobs{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.ticket{background:var(--paper);box-shadow:var(--shadow);padding:18px 20px 18px 26px;position:relative;border-left:10px dotted var(--blue);border-radius:4px}
+.ticket::before,.ticket::after{content:"";position:absolute;right:-10px;width:20px;height:20px;border-radius:50%;background:var(--desk)}
+.ticket::before{top:-10px}.ticket::after{bottom:-10px}
+.ticket .n{color:var(--blue);font-weight:900;letter-spacing:.1em;font-size:.7em}
+.ticket h3{font-size:1.35em;font-style:italic;margin:4px 0 8px}
+.ticket p{margin:0;color:var(--mute);font-size:.85em}
+
+/* worst */
+.worst{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.flip{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);box-shadow:var(--shadow);border-radius:4px;overflow:hidden}
+.flip>div{padding:18px 18px 22px;position:relative}
+.flip .bad{background:repeating-linear-gradient(135deg,transparent 0 12px,color-mix(in srgb,var(--red) 8%,transparent) 12px 24px);border-right:3px dashed var(--line)}
+.flip .bad p{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.flip .good p{font-weight:700}
+.flip .tag{margin-bottom:8px;font-size:.55em}
+.flip p{margin:6px 0 0;font-size:.9em}
+.flip .arrow{position:absolute;right:-18px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--paper);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:2;font-weight:900}
+@media(max-width:560px){.flip{grid-template-columns:1fr}.flip .bad{border-right:0;border-bottom:3px dashed var(--line)}.flip .arrow{right:50%;top:auto;bottom:-18px;transform:translateX(50%) rotate(90deg)}}
+
+/* scamper */
+.scamper{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.sc{background:var(--paper);box-shadow:var(--shadow);border-radius:6px;padding:0 0 12px;overflow:hidden}
+.sc header{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--ink);color:var(--paper)}
+.sc .tile{font-family:var(--serif);font-weight:900;font-size:2.4em;line-height:1;background:var(--gold);color:#201a0c;width:1.3em;height:1.3em;display:grid;place-items:center;border-radius:6px;transform:rotate(-4deg)}
+.sc header span{font-size:1.1em;letter-spacing:.08em;text-transform:uppercase}
+.sc ul{list-style:none;margin:0;padding:6px 16px 0}
+.sc li{padding:10px 0 10px 28px;border-bottom:1px dashed var(--line);position:relative;font-size:.9em}
+.sc li:last-child{border:0}
+.sc li::before{content:"+";position:absolute;left:4px;top:8px;color:var(--gold);font-weight:900;font-size:1.2em}
+
+/* starburst */
+.burst{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));position:relative}
+.ray{background:var(--paper);box-shadow:var(--shadow);padding:22px 20px 14px;position:relative;margin-top:28px;
+  clip-path:polygon(0 14px,6% 0,12% 14px,20% 0,28% 14px,36% 0,44% 14px,52% 0,60% 14px,68% 0,76% 14px,84% 0,92% 14px,100% 0,100% 100%,0 100%)}
+.ray h3{font-size:1.9em;color:var(--blue);display:flex;align-items:center;gap:10px}
+.ray h3::before{content:"\2605";color:var(--gold);font-size:1.2em}
+.ray ul{list-style:none;margin:10px 0 0;padding:0}
+.ray li{padding:8px 0;border-top:1px dotted var(--line);font-size:.88em}
+.ray li:first-child{border-top:0}
+.ray .cnt{margin-left:auto;font-size:.45em;color:var(--mute);border:2px solid var(--line);border-radius:99px;padding:0 10px}
+.starhub{grid-column:1/-1;text-align:center;font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2rem);color:var(--mute)}
+.starhub b{color:var(--ink)}
+
+/* trait transfer */
+.xfer{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.tr{display:grid;grid-template-columns:auto 1fr;align-items:stretch;background:var(--paper);box-shadow:var(--shadow);border-radius:50px 6px 6px 50px}
+.tr .src{display:grid;place-items:center;min-width:128px;padding:14px 18px 14px 26px;background:var(--ink);color:var(--paper);border-radius:50px 0 0 50px;text-align:center;position:relative}
+.tr .src small{display:block;font-size:.55em;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.tr .src b{font-family:var(--serif);font-size:1.15em;line-height:1.15}
+.tr .src::after{content:"";position:absolute;right:-14px;top:50%;margin-top:-14px;border:14px solid transparent;border-left-color:var(--ink);border-right:0}
+.tr .dst{padding:14px 18px 14px 28px;font-size:.88em;align-self:center}
+@media(max-width:480px){.tr{grid-template-columns:1fr;border-radius:6px}.tr .src{border-radius:6px 6px 0 0}.tr .src::after{display:none}.tr .dst{padding:14px}}
+
+/* converge */
+.cluster-wrap{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.chip{padding:10px 18px;border:3px solid var(--ink);border-radius:99px;font-weight:700;background:var(--paper)}
+.chip:nth-child(3n+1){border-color:var(--blue)}.chip:nth-child(3n+2){border-color:var(--green)}.chip:nth-child(3n){border-color:var(--gold)}
+.chip.later{border-style:dashed;color:var(--mute)}
+.moscow{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.bucket{background:var(--paper);box-shadow:var(--shadow);border-top:12px solid var(--c);padding:18px 20px 22px;border-radius:0 0 6px 6px}
+.bucket h3{font-size:2.2em;color:var(--c);display:flex;justify-content:space-between;align-items:baseline}
+.bucket h3 small{font-family:var(--mono);font-size:.38em;color:var(--mute);letter-spacing:.1em}
+.bucket ul{margin:12px 0 0;padding:0;list-style:none}
+.bucket li{padding:7px 0 7px 26px;position:relative;border-bottom:1px dotted var(--line);font-size:.88em}
+.bucket li::before{content:"\2713";position:absolute;left:2px;color:var(--c);font-weight:900}
+.bucket.wont li::before{content:"\2715"}
+.bucket.must{--c:var(--green)}.bucket.should{--c:var(--blue)}.bucket.could{--c:var(--gold)}.bucket.wont{--c:var(--red)}
+.cr{margin-top:40px;max-width:900px;margin-inline:auto;padding:28px clamp(20px,4vw,40px) 40px;border:4px solid var(--blue);background:var(--paper);box-shadow:var(--shadow);position:relative;transform:rotate(-.6deg)}
+.cr h3{font-size:1.8em;margin:10px 0 6px}
+.cr .stamp{position:absolute;right:18px;top:-20px;background:var(--paper)}
+.cr p{margin:6px 0}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.flow span{border:2px solid var(--line);padding:4px 12px;border-radius:6px}
+.flow i{font-style:normal;color:var(--mute)}
+
+/* finale */
+.final{max-width:900px;margin-inline:auto;padding:40px clamp(20px,5vw,60px) 56px}
+.final .head{text-align:center}
+.final h2{font-size:clamp(2.2rem,5.5vw,4rem)}
+.ins{margin:26px 0;padding:0;list-style:none;counter-reset:i}
+.ins li{counter-increment:i;padding:18px 0 18px 70px;position:relative;border-top:2px dashed var(--line);font-family:var(--serif);font-size:1.25em;line-height:1.35}
+.ins li::before{content:counter(i);position:absolute;left:0;top:14px;width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--mono);font-weight:900}
+.hats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.hats span{background:var(--hl);padding:6px 14px;border-radius:6px;font-weight:700;border:2px solid var(--gold)}
+.one{text-align:center;font-family:var(--serif);font-size:1.3em;margin:6px 0}
+.synth{background:var(--paper2);border:2px solid var(--ink);padding:20px 24px;font-family:var(--serif);font-size:1.2em;margin:26px 0}
+.settled{text-align:center;margin-top:30px}
+.settled .big{color:var(--green);font-size:clamp(3rem,10vw,6.5rem)}
+.settled .stamp{margin-top:18px;font-size:1.3em}
+.counts{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;margin:24px 0 0}
+.counts div{text-align:center}.counts b{display:block;font-family:var(--serif);font-size:3.4em;line-height:1}
+footer{text-align:center;color:var(--mute);font-size:.7em;margin-top:30px;letter-spacing:.2em;text-transform:uppercase}
+nav.rail{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:26px 0 0;font-size:.7em;letter-spacing:.1em;text-transform:uppercase}
+nav.rail a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--gold)}
+nav.rail a:hover,nav.rail a:focus{background:var(--hl)}
+@media print{body{background:#fff}.reveal{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero paper torn reveal" id="top">
+  <div class="tiny">Brainstorm session No. 1 &middot; paid in full</div>
+  <h1>The <em>Fair Share</em> Receipt</h1>
+  <p class="sub">An itemised account of every idea for a group expense splitting web app.</p>
+  <hr class="dash">
+  <ul class="lines" id="tally"></ul>
+  <div class="total"><span>TOTAL IDEAS</span><span>102</span></div>
+  <hr class="dash">
+  <div class="bigl">Ideas generated</div>
+  <div class="big">102</div>
+  <div class="bigl">across 5 techniques</div>
+  <p class="sub" style="margin-top:16px">Goal: friends, flatmates and office teams split shared costs simply and fairly, and settle who owes whom with the fewest payments.</p>
+  <div class="barcode" aria-hidden="true"></div>
+  <nav class="rail" aria-label="Sections">
+    <a href="#jtbd">Jobs</a><a href="#worst">Worst</a><a href="#scamper">SCAMPER</a><a href="#star">Starbursting</a><a href="#trait">Trait Transfer</a><a href="#converge">Converge</a><a href="#finale">Insights</a>
+  </nav>
+</header>
+
+<section id="jtbd">
+  <div class="sec-head reveal"><span class="no">Item 1 of 5</span><h2>Job to Be Done</h2><p>25 jobs people hire a splitting app for. Each one is a ticket to be punched.</p></div>
+  <div class="grid jobs" id="jobs"></div>
+</section>
+
+<section id="worst">
+  <div class="sec-head reveal"><span class="no">Item 2 of 5</span><h2>Worst Possible Idea</h2><p>20 ways to ruin it. Every bad bill gets stamped, then flipped into a requirement.</p></div>
+  <div class="grid worst" id="worstg"></div>
+</section>
+
+<section id="scamper">
+  <div class="sec-head reveal"><span class="no">Item 3 of 5</span><h2>SCAMPER</h2><p>20 ideas through seven lenses: Substitute, Combine, Adapt, Modify, Put to other use, Eliminate, Reverse.</p></div>
+  <div class="scamper" id="scg"></div>
+</section>
+
+<section id="star">
+  <div class="sec-head reveal"><span class="no">Item 4 of 5</span><h2>Starbursting</h2><p>25 answers fired out of one star: who, what, when, where, why, how, how many, what if.</p></div>
+  <div class="burst" id="burst"></div>
+</section>
+
+<section id="trait">
+  <div class="sec-head reveal"><span class="no">Item 5 of 5</span><h2>Trait Transfer</h2><p>12 traits borrowed from other products and carried over to ours.</p></div>
+  <div class="grid xfer" id="xf"></div>
+</section>
+
+<section id="converge">
+  <div class="sec-head reveal"><span class="no">Settling the bill</span><h2>Convergence</h2><p>Affinity clustering first, then MoSCoW. The group picked what goes in.</p></div>
+  <h3 class="reveal" style="margin-bottom:14px">Nine affinity clusters</h3>
+  <div class="cluster-wrap reveal" id="clusters"></div>
+  <h3 class="reveal" style="margin-bottom:18px">MoSCoW buckets</h3>
+  <div class="grid moscow" id="mos"></div>
+  <div class="cr reveal">
+    <span class="stamp blue">Decision</span>
+    <div class="bigl">Change request, not scope</div>
+    <h3>Unequal splits come later</h3>
+    <p>Percent, exact amounts and shares are out of v1. They arrive later as a change request through the BMAD change flow.</p>
+    <p>The data model still keeps per-participant shares from day one, so the change stays small.</p>
+    <div class="flow"><span>v1: equal split</span><i>&rarr;</i><span>change request</span><i>&rarr;</i><span>percent / exact / shares</span></div>
+  </div>
+</section>
+
+<section id="finale">
+  <div class="final paper torn reveal">
+    <div class="head">
+      <div class="bigl">Final statement</div>
+      <h2>What the whole bill adds up to</h2>
+    </div>
+    <ol class="ins">
+      <li>Trust is the core value: every balance must be explainable and add up to the cent.</li>
+      <li>Speed of logging decides adoption more than feature count.</li>
+      <li>Unequal splits change the data model (per-participant shares), so design shares from day one even if the v1 UI only offers equal splits.</li>
+    </ol>
+    <div class="one">One idea wearing three hats:</div>
+    <div class="hats"><span>Show the formula</span><span>Why is my balance this?</span><span>The activity log</span></div>
+    <div class="one"><b>= transparency</b></div>
+    <div class="synth">Trust (explainable, cent-exact balances) plus speed of logging are the product. Settle-up with receiver confirmation turns balances into closure.</div>
+    <hr class="dash">
+    <div class="counts"><div><b>102</b>ideas</div><div><b>5</b>techniques</div><div><b>9</b>clusters</div><div><b>4</b>MoSCoW buckets</div></div>
+    <div class="settled">
+      <div class="bigl">Goal state of every group</div>
+      <div class="big">all settled &#127881;</div>
+      <span class="stamp green">Paid in full</span>
+    </div>
+    <div class="barcode" aria-hidden="true"></div>
+    <footer>Thank you. Keep this receipt.</footer>
+  </div>
+</section>
+</main>
+
+<script>
+document.documentElement.classList.add('js');
+var J=[
+["stop me being the group accountant","one place everyone logs costs, no spreadsheet"],
+["end the awkward money talk","the app, not a friend, says who owes what"],
+["know where I stand right now","a single personal net balance across all groups"],
+["settle in as few transfers as possible","debt simplification to minimum payments"],
+["trust the math","show the working behind every balance, line by line"],
+["remember who paid for the taxi at 2am","log an expense in under 10 seconds"],
+["keep a trip separate from rent","groups per context (trip, flat, team lunch)"],
+["not everyone ate the dessert","exclude people from a single expense"],
+["I paid more because I earn more","unequal splits by amount, percentage or shares"],
+["prove I paid you back","record a settlement payment with date and note"],
+["see what changed since I last looked","activity feed per group"],
+["bring the new flatmate in","invite a member by link or email"],
+["close the trip","archive a group once everyone is settled"],
+["budget the team lunch fund","a group budget with remaining amount"],
+["get my share for an expense report","export my expenses as CSV"],
+["split in two currencies on holiday","per-expense currency with conversion"],
+["stop forgetting rent","recurring expenses (monthly rent, subscriptions)"],
+["avoid fights about categories","simple categories with a monthly breakdown"],
+["see the receipt","attach a receipt photo to an expense"],
+["fix a mistake without drama","edit/delete with history visible to everyone"],
+["nudge, don't nag","a gentle reminder when someone owes for 14+ days"],
+["handle a guest who isn't on the app","placeholder members without accounts"],
+["one person paid with two cards","multiple payers on one expense"],
+["round fairly","remainder cents assigned deterministically, totals always add up"],
+["just tell me the number","dashboard: you owe / you are owed, big and clear"]];
+var W=[
+["balances recalculated with floats so totals drift by a cent","integer minor units everywhere"],
+["anyone can silently delete an expense","soft delete + visible activity entry"],
+["show 12 payments to settle 4 people","minimum-transactions settle-up plan"],
+["force sign-up before seeing the group","view invite link first, sign up to act"],
+["9-field form to log a coffee","amount + description + payer, smart defaults"],
+["balances that change with no explanation","'why is my balance this?' breakdown"],
+["notification for every edit","daily digest, opt-in"],
+["settle-up marks debt paid without the receiver confirming","receiver confirms"],
+["deleting a member wipes their debts","can't remove a member with non-zero balance"],
+["currency mixed in one total","one base currency per group in v1"],
+["editing an old expense rewrites history unseen","edit log per expense"],
+["dark patterns pushing premium","no paywall in core splitting"],
+["the app shames debtors publicly","private reminders only"],
+["dates in the server timezone","store UTC, display local"],
+["a negative amount crashes the balance","validate every input with Zod at the API edge"],
+["two people edit the same expense, last write wins silently","optimistic version check"],
+["lost data when the tab closes","server is the source of truth, saves on submit"],
+["unreadable on phone at the restaurant","mobile-first layouts"],
+["settle-up suggests paying someone you don't know","option to settle only within direct debts"],
+["every group named 'Group 1'","emoji + name + cover colour per group"]];
+var S=[
+["S","Substitute",["replace 'who owes whom' list with a single 'settle up' button that shows the plan","replace manual math with live preview of each person's share while typing"]],
+["C","Combine",["expense + receipt + comment in one card","settlements and expenses in one timeline","personal dashboard aggregates all groups' balances","member avatars with balance chips on group header"]],
+["A","Adapt",["bank-statement style list with running balance per member","chat-like quick add ('Sam paid 30 for pizza')"]],
+["M","Modify",["split modes: equal, exact amounts, percentages, shares","per-group default split (e.g. rent split by room size)","big readable numbers, green owed / red owe","filters: by member, by date range, by category"]],
+["P","Put to other use",["team lunch fund tracker for the office","event organiser collecting ticket money"]],
+["E","Eliminate",["no accounts for viewing: share a read-only group link","no categories in v1 if they slow down logging","no real payments inside the app; record settlements only"]],
+["R","Reverse",["start from 'what I owe' instead of 'what I spent'","the debtor proposes the settlement, creditor accepts","show 'all settled 🎉' as the goal state of every group"]]];
+var B=[
+["Who","owner vs member roles: owner can rename/archive, members add expenses"],
+["Who","guests without accounts as placeholder members that can be claimed later"],
+["Who","admin dashboard: out of scope v1"],
+["What","expense = amount, currency, description, date, payer, participants, split"],
+["What","settlement = from, to, amount, date, note, confirmed flag"],
+["What","group = name, emoji, base currency, members, archived flag"],
+["What","CSV export of a group's expenses and settlements"],
+["What","search expenses by description"],
+["What","group stats: total spent, top spender, by category chart"],
+["When","balances recompute on every write, never cached stale"],
+["When","reminders only after N days of unsettled debt"],
+["Where","web app, mobile-first, works well on desktop for big groups"],
+["Why","transparency: every number links to its source expenses"],
+["How","authentication with email magic link or OAuth"],
+["How","REST API via Next.js route handlers, validated with Zod"],
+["How","PostgreSQL with Drizzle; money as integer minor units"],
+["How","balance engine as a pure, fully unit-tested module"],
+["How","settle-up algorithm = greedy match of largest creditor and debtor"],
+["How","audit/activity table written in the same transaction as each change"],
+["How","accessible forms (labels, keyboard, contrast) from day one"],
+["How many","groups up to ~50 members, thousands of expenses: paginate lists"],
+["What if","member leaves group: must be settled first"],
+["What if","expense date in the future: allowed for planned costs, flagged"],
+["What if","group currency changes: not allowed after the first expense"],
+["What if","offline at the restaurant: out of scope v1, show a clear error"]];
+var T=[
+["banking apps","pending vs confirmed states for settlements"],
+["git","every change is an entry you can trace back (activity log)"],
+["fitness apps","progress ring 'group 80% settled'"],
+["messaging apps","invite by shareable link, join in one tap"],
+["calculators","show the formula: '120 ÷ 3 = 40.00 each'"],
+["restaurants' bills","itemised split: assign items to people"],
+["airline apps","trip mode with start/end dates"],
+["spreadsheets","keyboard-fast entry for power users"],
+["password managers","never store card or bank details at all"],
+["e-commerce carts","review screen before saving a complex split"],
+["scoreboards","leaderboard of who paid most (opt-in, playful)"],
+["notifications done well","one digest instead of many pings"]];
+var CL=["Accounts","Groups & members","Expenses","Balances & transparency","Settle up","Activity & dashboard","Insights & export","Platform trust","Later / wild"];
+var M=[
+["must","Must","v1",["accounts","groups & members (invite link, owner/member roles, archive)","expenses with equal split, exclude participants, edit/delete","balances with breakdown, integer cents","settle-up min-transactions plan, record payment, receiver confirms","activity feed","personal dashboard"]],
+["should","Should","next",["edit history per expense","categories + filters","search","CSV export","reminder digest"]],
+["could","Could","if time",["receipts","recurring expenses","multi-currency","group stats"]],
+["wont","Won't (v1)","not now",["in-app payments","offline mode","admin panel","leaderboard","itemised bill split"]]];
+function $(i){return document.getElementById(i)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)};
+// tally
+[["Job to Be Done",J.length],["Worst Possible Idea",W.length],["SCAMPER",20],["Starbursting",B.length],["Trait Transfer",T.length]].forEach(function(r){
+  $('tally').appendChild(el('li','','<span>'+r[0]+'</span><span class="dots"></span><b>'+r[1]+'</b>'));});
+J.forEach(function(j,i){var t=el('article','ticket reveal','<div class="n">JOB #'+String(i+1).padStart(2,'0')+'</div><h3>“'+esc(j[0])+'”</h3><p>'+esc(j[1])+'</p>');$('jobs').appendChild(t)});
+W.forEach(function(w,i){$('worstg').appendChild(el('article','flip reveal','<div class="bad"><span class="stamp red tag">Worst #'+(i+1)+'</span><p>'+esc(cap(w[0]))+'</p></div><div class="good"><span class="stamp green tag">Flipped</span><p>'+esc(cap(w[1]))+'</p></div><span class="arrow" aria-hidden="true">&rarr;</span>'))});
+S.forEach(function(s){$('scg').appendChild(el('article','sc reveal','<header><div class="tile">'+s[0]+'</div><span>'+s[1]+'</span></header><ul>'+s[2].map(function(x){return '<li>'+esc(cap(x))+'</li>'}).join('')+'</ul>'))});
+var order=["Who","What","When","Where","Why","How","How many","What if"];
+var bu=$('burst');bu.appendChild(el('div','starhub reveal','One question mark in the middle, <b>25 answers</b> around it.'));
+order.forEach(function(k){var it=B.filter(function(b){return b[0]==k});
+  bu.appendChild(el('article','ray reveal','<h3>'+k+'?<span class="cnt">'+it.length+'</span></h3><ul>'+it.map(function(b){return '<li>'+esc(cap(b[1]))+'</li>'}).join('')+'</ul>'))});
+T.forEach(function(t){$('xf').appendChild(el('article','tr reveal','<div class="src"><div><small>From</small><b>'+esc(t[0])+'</b></div></div><div class="dst">'+esc(cap(t[1]))+'</div>'))});
+CL.forEach(function(c,i){$('clusters').appendChild(el('span','chip'+(i==8?' later':''),esc(c)))});
+M.forEach(function(m){$('mos').appendChild(el('article','bucket reveal '+m[0],'<h3>'+m[1]+'<small>'+m[2]+' &middot; '+m[3].length+'</small></h3><ul>'+m[3].map(function(x){return '<li>'+esc(cap(x))+'</li>'}).join('')+'</ul>'))});
+var els=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});els.forEach(function(e){io.observe(e)})}
+else els.forEach(function(e){e.classList.add('in')});
+</script>
+</body>
+</html>

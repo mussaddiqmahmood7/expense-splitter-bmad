@@ -1,0 +1,129 @@
+---
+topic: A group expense splitting web app
+goal: Help friends, flatmates and office teams split shared costs simply and fairly, and settle who owes whom with the fewest payments
+mode: autonomous
+created: 2026-12-01T12:48
+status: complete
+---
+
+- (decision) Loose session (no initiative yet); the initiative gets created at PRD time
+- (direction) Stance: Ideate for me, then the user picks what goes in
+- (direction) Goal: friends and teams; simple and fair; fewest payments to settle
+- (technique) started Job to Be Done
+- (idea by coach) Job: 'stop me being the group accountant' — one place everyone logs costs, no spreadsheet
+- (idea by coach) Job: 'end the awkward money talk' — the app, not a friend, says who owes what
+- (idea by coach) Job: 'know where I stand right now' — a single personal net balance across all groups
+- (idea by coach) Job: 'settle in as few transfers as possible' — debt simplification to minimum payments
+- (idea by coach) Job: 'trust the math' — show the working behind every balance, line by line
+- (idea by coach) Job: 'remember who paid for the taxi at 2am' — log an expense in under 10 seconds
+- (idea by coach) Job: 'keep a trip separate from rent' — groups per context (trip, flat, team lunch)
+- (idea by coach) Job: 'not everyone ate the dessert' — exclude people from a single expense
+- (idea by coach) Job: 'I paid more because I earn more' — unequal splits by amount, percentage or shares
+- (idea by coach) Job: 'prove I paid you back' — record a settlement payment with date and note
+- (idea by coach) Job: 'see what changed since I last looked' — activity feed per group
+- (idea by coach) Job: 'bring the new flatmate in' — invite a member by link or email
+- (idea by coach) Job: 'close the trip' — archive a group once everyone is settled
+- (idea by coach) Job: 'budget the team lunch fund' — a group budget with remaining amount
+- (idea by coach) Job: 'get my share for an expense report' — export my expenses as CSV
+- (idea by coach) Job: 'split in two currencies on holiday' — per-expense currency with conversion
+- (idea by coach) Job: 'stop forgetting rent' — recurring expenses (monthly rent, subscriptions)
+- (idea by coach) Job: 'avoid fights about categories' — simple categories with a monthly breakdown
+- (idea by coach) Job: 'see the receipt' — attach a receipt photo to an expense
+- (idea by coach) Job: 'fix a mistake without drama' — edit/delete with history visible to everyone
+- (idea by coach) Job: 'nudge, don't nag' — a gentle reminder when someone owes for 14+ days
+- (idea by coach) Job: 'handle a guest who isn't on the app' — placeholder members without accounts
+- (idea by coach) Job: 'one person paid with two cards' — multiple payers on one expense
+- (idea by coach) Job: 'round fairly' — remainder cents assigned deterministically, totals always add up
+- (idea by coach) Job: 'just tell me the number' — dashboard: you owe / you are owed, big and clear
+- (technique) started Worst Possible Idea
+- (idea by coach) Worst: balances recalculated with floats so totals drift by a cent → flip: integer minor units everywhere
+- (idea by coach) Worst: anyone can silently delete an expense → flip: soft delete + visible activity entry
+- (idea by coach) Worst: show 12 payments to settle 4 people → flip: minimum-transactions settle-up plan
+- (idea by coach) Worst: force sign-up before seeing the group → flip: view invite link first, sign up to act
+- (idea by coach) Worst: 9-field form to log a coffee → flip: amount + description + payer, smart defaults
+- (idea by coach) Worst: balances that change with no explanation → flip: 'why is my balance this?' breakdown
+- (idea by coach) Worst: notification for every edit → flip: daily digest, opt-in
+- (idea by coach) Worst: settle-up marks debt paid without the receiver confirming → flip: receiver confirms
+- (idea by coach) Worst: deleting a member wipes their debts → flip: can't remove a member with non-zero balance
+- (idea by coach) Worst: currency mixed in one total → flip: one base currency per group in v1
+- (idea by coach) Worst: editing an old expense rewrites history unseen → flip: edit log per expense
+- (idea by coach) Worst: dark patterns pushing premium → flip: no paywall in core splitting
+- (idea by coach) Worst: the app shames debtors publicly → flip: private reminders only
+- (idea by coach) Worst: dates in the server timezone → flip: store UTC, display local
+- (idea by coach) Worst: a negative amount crashes the balance → flip: validate every input with Zod at the API edge
+- (idea by coach) Worst: two people edit the same expense, last write wins silently → flip: optimistic version check
+- (idea by coach) Worst: lost data when the tab closes → flip: server is the source of truth, saves on submit
+- (idea by coach) Worst: unreadable on phone at the restaurant → flip: mobile-first layouts
+- (idea by coach) Worst: settle-up suggests paying someone you don't know → flip: option to settle only within direct debts
+- (idea by coach) Worst: every group named 'Group 1' → flip: emoji + name + cover colour per group
+- (technique) started SCAMPER Method
+- (idea by coach) Substitute: replace 'who owes whom' list with a single 'settle up' button that shows the plan
+- (idea by coach) Substitute: replace manual math with live preview of each person's share while typing
+- (idea by coach) Combine: expense + receipt + comment in one card
+- (idea by coach) Combine: settlements and expenses in one timeline
+- (idea by coach) Combine: personal dashboard aggregates all groups' balances
+- (idea by coach) Adapt: bank-statement style list with running balance per member
+- (idea by coach) Adapt: chat-like quick add ('Ali paid 30 for pizza')
+- (idea by coach) Modify: split modes — equal, exact amounts, percentages, shares
+- (idea by coach) Modify: per-group default split (e.g. rent split by room size)
+- (idea by coach) Modify: big readable numbers, green owed / red owe
+- (idea by coach) Put to other use: team lunch fund tracker for the office
+- (idea by coach) Put to other use: event organiser collecting ticket money
+- (idea by coach) Eliminate: no accounts for viewing — share a read-only group link
+- (idea by coach) Eliminate: no categories in v1 if they slow down logging
+- (idea by coach) Eliminate: no real payments inside the app; record settlements only
+- (idea by coach) Reverse: start from 'what I owe' instead of 'what I spent'
+- (idea by coach) Reverse: the debtor proposes the settlement, creditor accepts
+- (idea by coach) Reverse: show 'all settled 🎉' as the goal state of every group
+- (idea by coach) Combine: member avatars with balance chips on group header
+- (idea by coach) Modify: filters — by member, by date range, by category
+- (technique) started Starbursting
+- (idea by coach) Who: owner vs member roles — owner can rename/archive, members add expenses
+- (idea by coach) Who: guests without accounts as placeholder members that can be claimed later
+- (idea by coach) What: expense = amount, currency, description, date, payer, participants, split
+- (idea by coach) What: settlement = from, to, amount, date, note, confirmed flag
+- (idea by coach) What: group = name, emoji, base currency, members, archived flag
+- (idea by coach) When: balances recompute on every write, never cached stale
+- (idea by coach) When: reminders only after N days of unsettled debt
+- (idea by coach) Where: web app, mobile-first, works well on desktop for big groups
+- (idea by coach) Why: transparency — every number links to its source expenses
+- (idea by coach) How: authentication with email magic link or OAuth
+- (idea by coach) How: REST API via Next.js route handlers, validated with Zod
+- (idea by coach) How: PostgreSQL with Drizzle; money as integer minor units
+- (idea by coach) How: balance engine as a pure, fully unit-tested module
+- (idea by coach) How: settle-up algorithm = greedy match of largest creditor and debtor
+- (idea by coach) How: audit/activity table written in the same transaction as each change
+- (idea by coach) How many: groups up to ~50 members, thousands of expenses — paginate lists
+- (idea by coach) What if: member leaves group — must be settled first
+- (idea by coach) What if: expense date in the future — allowed for planned costs, flagged
+- (idea by coach) What if: group currency changes — not allowed after the first expense
+- (idea by coach) What if: offline at the restaurant — out of scope v1, show a clear error
+- (idea by coach) Who: admin dashboard — out of scope v1
+- (idea by coach) What: CSV export of a group's expenses and settlements
+- (idea by coach) What: search expenses by description
+- (idea by coach) What: group stats — total spent, top spender, by category chart
+- (idea by coach) How: accessible forms (labels, keyboard, contrast) from day one
+- (technique) started Trait Transfer
+- (idea by coach) From banking apps: pending vs confirmed states for settlements
+- (idea by coach) From git: every change is an entry you can trace back (activity log)
+- (idea by coach) From fitness apps: progress ring 'group 80% settled'
+- (idea by coach) From messaging apps: invite by shareable link, join in one tap
+- (idea by coach) From calculators: show the formula — '120 ÷ 3 = 40.00 each'
+- (idea by coach) From restaurants' bills: itemised split — assign items to people
+- (idea by coach) From airline apps: trip mode with start/end dates
+- (idea by coach) From spreadsheets: keyboard-fast entry for power users
+- (idea by coach) From password managers: never store card or bank details at all
+- (idea by coach) From e-commerce carts: review screen before saving a complex split
+- (idea by coach) From scoreboards: leaderboard of who paid most (opt-in, playful)
+- (idea by coach) From notifications done well: one digest instead of many pings
+- (insight) Trust is the core value: every balance must be explainable and add up to the cent
+- (insight) Speed of logging decides adoption more than feature count
+- (insight) Unequal splits change the data model (per-participant shares), so design shares from day one even if v1 UI only offers equal splits
+- (technique) converge: Affinity Clustering, then MoSCoW
+- (decision by user) Clusters: Accounts · Groups & members · Expenses · Balances & transparency · Settle up · Activity & dashboard · Insights & export · Platform trust · Later/wild
+- (decision by user) MUST v1: accounts; groups & members (invite link, owner/member roles, archive); expenses with equal split, exclude participants, edit/delete; balances with breakdown, integer cents; settle-up min-transactions plan, record payment, receiver confirms; activity feed; personal dashboard
+- (decision by user) SHOULD: edit history per expense, categories + filters, search, CSV export, reminder digest
+- (decision by user) COULD: receipts, recurring expenses, multi-currency, group stats
+- (decision by user) WON'T v1: in-app payments, offline mode, admin panel, leaderboard, itemised bill split
+- (decision by user) Unequal splits (percent/exact/shares): out of v1; arrive later as a change request through the BMAD change flow
+- (insight) Synthesis: trust (explainable, cent-exact balances) + speed of logging are the product. 'Show the formula', 'why is my balance this?' and the activity log are one idea wearing three hats: transparency. Settle-up with receiver confirmation turns balances into closure ('all settled 🎉' as the goal state).
