@@ -26,7 +26,7 @@ describe("parseAmount", () => {
     expect(parseAmount(input)).toBe(cents);
   });
 
-  it.each(["0", "0.00", "-1", "-0.01", "60.001", "abc", "10000000", "10000000.00", "", " 60", "60.", ".5", "1e3", "+5", "6,00", "0x10", "Infinity", "NaN"])(
+  it.each(["0", "0.00", "-1", "-0.01", "60.001", "abc", "10000000", "10000000.00", "", " 60", " 5", "5 ", "\t5", "5\n", "60.", ".5", "1e3", "+5", "6,00", "0x10", "Infinity", "NaN"])(
     "rejects %j",
     (input) => {
       expect(() => parseAmount(input)).toThrow(InvalidAmountError);

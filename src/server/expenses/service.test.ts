@@ -207,14 +207,14 @@ describe("addExpenseSchema", () => {
     date: "2026-12-01",
   };
 
-  it("parses the amount into cents, trims and strips unknown keys", () => {
-    expect(addExpenseSchema.parse({ ...valid, amount: " 60.5 ", description: "  Lunch ", extra: 1 })).toEqual({
+  it("parses the amount into cents, trims the description and strips unknown keys", () => {
+    expect(addExpenseSchema.parse({ ...valid, amount: "60.5", description: "  Lunch ", extra: 1 })).toEqual({
       ...valid,
       amount: 6050,
     });
   });
 
-  it.each(["0", "0.00", "-5", "60.001", "abc", "10000000", "", 60])("rejects amount %j with the field message", (amount) => {
+  it.each(["0", "0.00", "-5", "60.001", "abc", "10000000", "", " 5", "5 ", "\t5", 60])("rejects amount %j with the field message", (amount) => {
     const result = addExpenseSchema.safeParse({ ...valid, amount });
     expect(result.success).toBe(false);
     expect(result.error?.issues.find((i) => i.path[0] === "amount")?.message).toBe("Enter an amount above 0.00");

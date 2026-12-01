@@ -11,7 +11,7 @@ export const AMOUNT_MESSAGE = "Enter an amount above 0.00";
 export const addExpenseSchema = z.object({
   amount: z
     .string(AMOUNT_MESSAGE)
-    .trim()
+    // No trim: the amount must match the AD-10 pattern exactly (INV-8).
     .transform((value, ctx) => {
       try {
         return parseAmount(value);

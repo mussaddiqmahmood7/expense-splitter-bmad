@@ -56,7 +56,7 @@ describe("/api/groups/[groupId]/expenses and PATCH /api/groups/[groupId]", () =>
     expect(bad.status).toBe(400);
   });
 
-  it.each(["0", "-1", "60.001", "abc", "10000000.00"])("POST 400 for amount %j and nothing is saved", async (amount) => {
+  it.each(["0", "-1", "60.001", "abc", "10000000.00", " 5", "5 ", "\t5"])("POST 400 for amount %j and nothing is saved", async (amount) => {
     const response = await as(sam.id, () => POST(request("POST", body({ amount })), ctx(groupId)));
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
